@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import { ClerkProvider } from "@clerk/clerk-react";
+import { arSA } from "@clerk/localizations";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { useRegisterSW } from "virtual:pwa-register/react";
 import apiRequest from "./lib/apiRequest.js";
@@ -43,7 +44,11 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <RenderWarmer />
     <QueryClientProvider client={queryClient}> 
-        <ClerkProvider publishableKey={PUBLISHABLE_KEY}>
+        <ClerkProvider 
+          publishableKey={PUBLISHABLE_KEY} 
+          localization={arSA}
+          appearance={{ elements: { footer: "hidden" } }}
+        >
             <SWRegister />
             <App />
         </ClerkProvider> 
