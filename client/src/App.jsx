@@ -22,7 +22,6 @@ const NewPostPage = lazy(() => import("./routes/UserDashboard/newPostPage"));
 
 const SinglePage = lazy(() => import("./routes/singlePage/singlePage"));
 const SignInPage = lazy(() => import("./routes/auth/signInPage"));
-const SignUpPage = lazy(() => import("./routes/auth/signUpPage"));
 const Account = lazy(() => import("./routes/account/Account"));
 const DocumentsGuidePage = lazy(() => import("./components/navbar/DocumentsGuidePage"));
 const ContactPage = lazy(() => import("./components/contacts/ContactPage"));
@@ -87,7 +86,6 @@ function App() {
           loader: singlePageLoader,
         },
         { path: "sign-in/*", element: <SignInPage /> },
-        { path: "sign-up/*", element: <SignUpPage /> },
 
            // صفحة دليل الوثائق والإجراءات القانونية — عامة، لا تحتاج تسجيل دخول
         { path: "documents-guide", element: <DocumentsGuidePage /> },

@@ -173,11 +173,6 @@ export default function Navbar() {
                  تسجيل دخول
                 </Button>
               </Link>
-              <Link to="/sign-up">
-                <Button size="sm" className="text-[14px] border-2 border-white bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-semibold">
-                 تسجيل حساب
-                </Button>
-              </Link>
             </div>
           )}
           
@@ -265,7 +260,6 @@ export default function Navbar() {
                 ) : (
                   <div className="space-y-3">
                     <Link to="/sign-in" onClick={closeSidebar}><Button className="w-full border-black/20 text-black bg-transparent font-bold">تسجيل دخول</Button></Link>
-                    <Link to="/sign-up" onClick={closeSidebar}><Button className="w-full bg-yellow-400 text-black font-bold">تسجيل حساب</Button></Link>
                   </div>
                 )}
               </div>
