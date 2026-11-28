@@ -21,8 +21,8 @@ export default function AuthLayout({ children }) {
   }, [images.length, interval]);
 
   return (
-    <div className="relative flex justify-center items-center min-h-screen bg-gray-100 overflow-hidden">
-      <AnimatePresence mode="wait">
+    <div className="relative flex justify-center items-center min-h-screen bg-black overflow-hidden">
+      <AnimatePresence>
         {images.length > 0 && (
           <motion.img
             key={images[currentImageIndex]}
@@ -30,7 +30,7 @@ export default function AuthLayout({ children }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1 }}
+            transition={{ duration: 1.5 }}
             className="absolute inset-0 w-full h-full object-cover z-0"
             onError={(e) => { e.currentTarget.src = "/souf.webp"; }}
           />
