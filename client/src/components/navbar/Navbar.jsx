@@ -223,7 +223,7 @@ export default function Navbar() {
             />
             <motion.div 
               initial="hidden" animate="visible" exit="exit" variants={sidebarVariants} 
-              className="fixed right-0 top-0 bottom-0 w-64 bg-[linear-gradient(to_bottom,#BA8B02,#181818)] z-[70] lg:hidden overflow-y-auto shadow-2xl"
+              className="fixed right-0 top-0 bottom-0 w-64 bg-[linear-gradient(to_bottom,#e9d362,#181818)] z-[70] lg:hidden overflow-y-auto shadow-2xl"
             >
               <div className="flex items-center justify-between p-4 border-b border-white/10">
                 <h3 className="text-white font-bold">القائمة</h3>
