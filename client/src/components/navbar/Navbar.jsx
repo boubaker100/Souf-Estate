@@ -223,17 +223,17 @@ export default function Navbar() {
             />
             <motion.div 
               initial="hidden" animate="visible" exit="exit" variants={sidebarVariants} 
-              className="fixed right-0 top-0 bottom-0 w-64 bg-[linear-gradient(to_bottom,#e9d362,#181818)] z-[70] lg:hidden overflow-y-auto shadow-2xl"
+              className="fixed right-0 top-0 bottom-0 w-64 bg-[linear-gradient(to_top,#e9d362,#181818)] z-[70] lg:hidden overflow-y-auto shadow-2xl"
             >
               <div className="flex items-center justify-between p-4 border-b border-white/10">
                 <h3 className="text-white font-bold">القائمة</h3>
-                <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-black" aria-label="إغلاق القائمة"><X className="w-6 h-6" /></button>
+                <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-white" aria-label="إغلاق القائمة"><X className="w-6 h-6" /></button>
               </div>
               <div className="py-4 space-y-2 px-4">
                 {navLinks.map((link, idx) => (
                   <motion.div key={link.href} custom={idx} initial="hidden" animate="visible" variants={menuItemVariants}>
                     <Link to={link.href} onClick={closeSidebar}>
-                      <Button variant="ghost" className="w-full justify-start text-black hover:bg-yellow-400/20 hover:text-yellow-400">
+                      <Button variant="ghost" className="w-full justify-start text-white hover:bg-yellow-400/20 hover:text-yellow-400">
                         {link.label}
                       </Button>
                     </Link>
@@ -249,17 +249,17 @@ export default function Navbar() {
                     </div>
                     <div className="gap-3 flex flex-col">
                     <Link to="/dashboard" onClick={closeSidebar}>
-                       <Button variant="outline" className="w-full text-black border-black/20">لوحة التحكم</Button>
+                       <Button variant="outline" className="w-full text-white border-black/20">لوحة التحكم</Button>
                     </Link>
                     <Link to="/account" onClick={closeSidebar}>
-                       <Button variant="outline" className="w-full text-black border-black/20">الملف الشخصي</Button>
+                       <Button variant="outline" className="w-full text-white border-black/20">الملف الشخصي</Button>
                     </Link>
                     <Button variant="destructive"className=" w-full bottom-0 text-red-600 border border-black bg-yellow-200 hover:bg-yellow-100" onClick={() => { signOut(); setMobileMenuOpen(false); }}>تسجيل الخروج </Button>
                   </div>
                    </div>
                 ) : (
                   <div className="space-y-3">
-                    <Link to="/sign-in" onClick={closeSidebar}><Button className="w-full border-black/20 text-black bg-transparent font-bold">تسجيل دخول</Button></Link>
+                    <Link to="/sign-in" onClick={closeSidebar}><Button className="w-full bg-black border-yellow-400 text-yellow-400  bg-transparent font-bold">تسجيل الدخول</Button></Link>
                   </div>
                 )}
               </div>
