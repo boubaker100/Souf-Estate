@@ -57,6 +57,12 @@ export default function Navbar() {
     }
   }, [mobileMenuOpen])
 
+  // Safety net: force-close the mobile menu and unlock scroll on any route change
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    document.body.style.overflow = 'unset'
+  }, [location.pathname])
+
   const navLinks = [
     { label: "الرئيسية", href: "/" },
     { label: "دليل الوثائق", href: "/documents-guide" },
