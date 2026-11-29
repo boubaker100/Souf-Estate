@@ -44,15 +44,20 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
-  // Lock body scroll when the mobile sidebar is open to prevent background scroll leak
+  // Lock body scroll when the mobile sidebar is open to prevent background scroll leak.
+  // Set overflow on BOTH documentElement and body so other components (e.g. fullscreen
+  // carousels that restore previousOverflow) cannot leave the page scroll-locked or unlocked.
   useEffect(() => {
     if (mobileMenuOpen) {
+      document.documentElement.style.overflow = 'hidden'
       document.body.style.overflow = 'hidden'
     } else {
+      document.documentElement.style.overflow = 'unset'
       document.body.style.overflow = 'unset'
     }
 
     return () => {
+      document.documentElement.style.overflow = 'unset'
       document.body.style.overflow = 'unset'
     }
   }, [mobileMenuOpen])
@@ -60,6 +65,7 @@ export default function Navbar() {
   // Safety net: force-close the mobile menu and unlock scroll on any route change
   useEffect(() => {
     setMobileMenuOpen(false)
+    document.documentElement.style.overflow = 'unset'
     document.body.style.overflow = 'unset'
   }, [location.pathname])
 
