@@ -45,28 +45,24 @@ export default function Navbar() {
   }, [])
 
   // Lock body scroll when the mobile sidebar is open to prevent background scroll leak.
-  // Set overflow on BOTH documentElement and body so other components (e.g. fullscreen
-  // carousels that restore previousOverflow) cannot leave the page scroll-locked or unlocked.
+  // Uses a CSS class with !important (.mobile-menu-open) so no inline style from other
+  // components (e.g. the fullscreen carousel) can override or leave the page stuck.
   useEffect(() => {
     if (mobileMenuOpen) {
-      document.documentElement.style.overflow = 'hidden'
-      document.body.style.overflow = 'hidden'
+      document.body.classList.add('mobile-menu-open')
     } else {
-      document.documentElement.style.overflow = 'unset'
-      document.body.style.overflow = 'unset'
+      document.body.classList.remove('mobile-menu-open')
     }
 
     return () => {
-      document.documentElement.style.overflow = 'unset'
-      document.body.style.overflow = 'unset'
+      document.body.classList.remove('mobile-menu-open')
     }
   }, [mobileMenuOpen])
 
   // Safety net: force-close the mobile menu and unlock scroll on any route change
   useEffect(() => {
     setMobileMenuOpen(false)
-    document.documentElement.style.overflow = 'unset'
-    document.body.style.overflow = 'unset'
+    document.body.classList.remove('mobile-menu-open')
   }, [location.pathname])
 
   const navLinks = [
@@ -242,12 +238,12 @@ export default function Navbar() {
         {mobileMenuOpen && (
           <>
             <motion.div 
-              initial="hidden" animate="visible" exit="exit" variants={backdropVariants} 
+              initial="hidden" animate="visible" variants={backdropVariants} 
               onClick={() => setMobileMenuOpen(false)} 
               className="fixed inset-0 bg-black/60 z-[60] lg:hidden" 
             />
             <motion.div 
-              initial="hidden" animate="visible" exit="exit" variants={sidebarVariants} 
+              initial="hidden" animate="visible" variants={sidebarVariants} 
               className="fixed right-0 top-0 bottom-0 w-64 bg-[linear-gradient(to_top,#e9d362,#181818)] z-[70] lg:hidden overflow-y-auto shadow-2xl"
             >
               <div className="flex items-center justify-between p-4 border-b border-white/10">
@@ -257,7 +253,7 @@ export default function Navbar() {
               <div className="py-4 space-y-2 px-4">
                 {navLinks.map((link, idx) => (
                   <motion.div key={link.href} custom={idx} initial="hidden" animate="visible" variants={menuItemVariants}>
-                    <Link to={link.href} onClick={closeSidebar}>
+                    <Link to={link.href} onClick={(e) => { e.stopPropagation(); closeSidebar(); }}>
                       <Button variant="ghost" className="w-full justify-start text-white hover:bg-yellow-400/20 hover:text-yellow-400">
                         {link.label}
                       </Button>
@@ -273,10 +269,10 @@ export default function Navbar() {
                       <div className="truncate"><p className="font-bold">{user?.firstName}</p></div>
                     </div>
                     <div className="gap-3 flex flex-col">
-                    <Link to="/dashboard" onClick={closeSidebar}>
+                    <Link to="/dashboard" onClick={(e) => { e.stopPropagation(); closeSidebar(); }}>
                        <Button variant="outline" className="w-full text-white border-black/20">لوحة التحكم</Button>
                     </Link>
-                    <Link to="/account" onClick={closeSidebar}>
+                    <Link to="/account" onClick={(e) => { e.stopPropagation(); closeSidebar(); }}>
                        <Button variant="outline" className="w-full text-white border-black/20">الملف الشخصي</Button>
                     </Link>
                     <Button variant="destructive"className=" w-full bottom-0 text-red-600 border border-black bg-yellow-200 hover:bg-yellow-100" onClick={() => { signOut(); setMobileMenuOpen(false); }}>تسجيل الخروج </Button>
@@ -284,7 +280,7 @@ export default function Navbar() {
                    </div>
                 ) : (
                   <div className="space-y-3">
-                    <Link to="/sign-in" onClick={closeSidebar}><Button className="w-full bg-black border-yellow-400 text-yellow-400  bg-transparent font-bold">تسجيل الدخول</Button></Link>
+                    <Link to="/sign-in" onClick={(e) => { e.stopPropagation(); closeSidebar(); }}><Button className="w-full bg-black border-yellow-400 text-yellow-400  bg-transparent font-bold">تسجيل الدخول</Button></Link>
                   </div>
                 )}
               </div>
