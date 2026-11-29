@@ -44,6 +44,19 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  // Lock body scroll when the mobile sidebar is open to prevent background scroll leak
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+
+    return () => {
+      document.body.style.overflow = 'unset'
+    }
+  }, [mobileMenuOpen])
+
   const navLinks = [
     { label: "الرئيسية", href: "/" },
     { label: "دليل الوثائق", href: "/documents-guide" },
