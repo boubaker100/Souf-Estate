@@ -169,8 +169,8 @@ export default function Navbar() {
           ) : (
             <div className="hidden lg:flex gap-2">
               <Link to="/sign-in">
-                <Button variant="outline"  size="sm" className={` transition-all ${isFixed ?  "text-gray-900 bg-white/50 border-gray-300" : "text-white hover:text-white border-white hover:bg-white/50 "} text-[14px]`}>
-                 تسجيل دخول
+                <Button variant="outline"  size="sm" className={` transition-all ${isFixed ?  "text-gray-900 hover:bg-yellow-400  bg-yellow-300 border-gray-900" : "text-black bg-yellow-300 hover:text-black border-black shadow-2xs hover:bg-yellow-400 "} text-[14px]`}>
+                 تسجيل الدخول
                 </Button>
               </Link>
             </div>
