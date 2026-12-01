@@ -247,7 +247,7 @@ export default function Navbar() {
               className="fixed right-0 top-0 bottom-0 w-64 bg-[linear-gradient(to_top,#e9d362,#181818)] z-[70] lg:hidden overflow-y-auto shadow-2xl"
             >
               <div className="flex items-center justify-between p-4 border-b border-white/10">
-                <h3 className="text-black font-bold">القائمة</h3>
+                <h3 className="text-white font-bold">القائمة</h3>
                 <button onClick={() => setMobileMenuOpen(false)} className="p-2 text-white" aria-label="إغلاق القائمة"><X className="w-6 h-6" /></button>
               </div>
               <div className="py-4 space-y-2 px-4">
