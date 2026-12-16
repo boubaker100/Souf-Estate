@@ -10,10 +10,10 @@ import apiRequest from "./lib/apiRequest.js";
 
 const queryClient = new QueryClient();
 // Import your Publishable Key
-const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!PUBLISHABLE_KEY) {
-  throw new Error('Add your Clerk Publishable Key to the .env file')
+  throw new Error("Add your Clerk Publishable Key to the .env file");
 }
 
 // Wake up the Render backend (free tier spins down after 15 min of inactivity).
@@ -42,14 +42,18 @@ function SWRegister() {
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <RenderWarmer />
-    <QueryClientProvider client={queryClient}> 
-        <ClerkProvider 
-          publishableKey={PUBLISHABLE_KEY} 
-          appearance={{ elements: {  footerAction: { display: 'none' } } }}
-        >
-            <SWRegister />
-            <App />
-        </ClerkProvider> 
+    <QueryClientProvider client={queryClient}>
+      <ClerkProvider
+        allowedRedirectOrigins={[
+          "https://www.souf-estate.online",
+          "https://souf-estate.online",
+        ]}
+        publishableKey={PUBLISHABLE_KEY}
+        appearance={{ elements: { footerAction: { display: "none" } } }}
+      >
+        <SWRegister />
+        <App />
+      </ClerkProvider>
     </QueryClientProvider>
-  </React.StrictMode>
+  </React.StrictMode>,
 );
