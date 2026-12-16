@@ -3,7 +3,7 @@ import prisma from "../lib/prisma.js";
 // ==================== GET ALL USERS (Admin Only) ====================
 export const getUsers = async (req, res) => {
   try {
-    if (req.user.role !== "admin") {
+    if (req.user.role !== "ADMIN") {
       return res.status(403).json({ message: "Admin only" });
     }
 
@@ -64,7 +64,7 @@ export const updateUser = async (req, res) => {
         ...(avatar && { avatar }),
         ...(username && { username }),
         ...(email && { email }),
-        ...(role && req.user.role === "admin" ? { role } : {}), // فقط الادمن يغير role
+        ...(role && req.user.role === "ADMIN" ? { role } : {}), // فقط الادمن يغير role
       },
       select: {
         id: true,
