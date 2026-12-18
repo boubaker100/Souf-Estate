@@ -1,11 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import { ClerkProvider } from "@clerk/clerk-react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
-import { useRegisterSW } from "virtual:pwa-register/react";
+import { useRegisterSW, updateServiceWorker } from "virtual:pwa-register/react";
 import apiRequest from "./lib/apiRequest.js";
 
 const queryClient = new QueryClient();
@@ -25,18 +25,25 @@ function RenderWarmer() {
   return null;
 }
 
-// Auto-update SW without prompt
 function SWRegister() {
+  const [needRefresh, setNeedRefresh] = useState(false);
+
   useRegisterSW({
     onNeedRefresh() {
-      // Auto-reload when new content is available
-      window.location.reload();
-    },
-    onOfflineReady() {
-      console.log("App ready to work offline");
+      setNeedRefresh(true); // لا تُعد التحميل تلقائيًا
     },
   });
-  return null;
+
+  if (!needRefresh) return null;
+
+  return (
+    <div style={{ position: 'fixed', bottom: 16, left: 16, zIndex: 9999, background: '#111', color: '#fff', padding: '10px 14px', borderRadius: 8 }}>
+      <span>تحديث جديد متاح</span>
+      <button onClick={() => updateServiceWorker(true)} style={{ marginLeft: 10 }}>
+        تحديث
+      </button>
+    </div>
+  );
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(
@@ -44,6 +51,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <RenderWarmer />
     <QueryClientProvider client={queryClient}>
       <ClerkProvider
+        domain=".souf-estate.online"
         allowedRedirectOrigins={[
           "https://www.souf-estate.online",
           "https://souf-estate.online",
