@@ -86,7 +86,7 @@ function App() {
           loader: singlePageLoader,
         },
         { path: "sign-in/*", element: <SignInPage /> },
-        { path: "sso-callback", element: <SignInPage /> },
+      
 
            // صفحة دليل الوثائق والإجراءات القانونية — عامة، لا تحتاج تسجيل دخول
         { path: "documents-guide", element: <DocumentsGuidePage /> },
