@@ -35,6 +35,7 @@ export default defineConfig({
         navigateFallbackDenylist: [
     /^\/api\//,
     /^\/sign-in/,
+    /^\/sso-callback/,
     /^\/sign-up/,
     /^\/v1\/oauth_callback/,
   ],

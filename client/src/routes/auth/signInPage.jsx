@@ -8,7 +8,6 @@ function SignInPage() {
         routing="path" 
         path="/sign-in" 
         fallbackRedirectUrl="/" 
-        signUpUrl="/sign-in"
       />
     </AuthLayout>
   );

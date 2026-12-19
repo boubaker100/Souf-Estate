@@ -22,6 +22,7 @@ const NewPostPage = lazy(() => import("./routes/UserDashboard/newPostPage"));
 
 const SinglePage = lazy(() => import("./routes/singlePage/singlePage"));
 const SignInPage = lazy(() => import("./routes/auth/signInPage"));
+const SSOCallback = lazy(() => import("./routes/auth/ssoCallback"));
 const Account = lazy(() => import("./routes/account/Account"));
 const DocumentsGuidePage = lazy(() => import("./components/navbar/DocumentsGuidePage"));
 const ContactPage = lazy(() => import("./components/contacts/ContactPage"));
@@ -85,9 +86,11 @@ function App() {
           element: <SinglePage/>,
           loader: singlePageLoader,
         },
+        { path: "sign-in", element: <SignInPage /> },
         { path: "sign-in/*", element: <SignInPage /> },
+        { path: "sso-callback", element: <SSOCallback /> },
+       
       
-
            // صفحة دليل الوثائق والإجراءات القانونية — عامة، لا تحتاج تسجيل دخول
         { path: "documents-guide", element: <DocumentsGuidePage /> },
             // صفحة التواصل — عامة، تطابق مسار "/contact" الموجود أصلاً في navLinks بالنافبار
