@@ -59,7 +59,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <RenderWarmer />
     <QueryClientProvider client={queryClient}>
       <ClerkProvider
-        domain=".souf-estate.online"
         allowedRedirectOrigins={[
           "https://www.souf-estate.online",
           "https://souf-estate.online",
