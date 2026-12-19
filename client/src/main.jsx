@@ -28,7 +28,7 @@ function RenderWarmer() {
 function SWRegister() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
+   
   } = useRegisterSW({
     onNeedRefresh() {},
     onRegisteredSW(swUrl) {
@@ -41,17 +41,7 @@ function SWRegister() {
 
   if (!needRefresh) return null;
 
-  return (
-    <div style={{ position: "fixed", bottom: 16, left: 16, zIndex: 9999, background: "#111", color: "#fff", padding: "10px 14px", borderRadius: 8 }}>
-      <span>تحديث جديد متاح</span>
-      <button onClick={() => updateServiceWorker(true)} style={{ marginLeft: 10 }}>
-        تحديث
-      </button>
-      <button onClick={() => setNeedRefresh(false)} style={{ marginLeft: 10 }}>
-        إغلاق
-      </button>
-    </div>
-  );
+ 
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(
