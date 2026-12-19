@@ -49,11 +49,14 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <RenderWarmer />
     <QueryClientProvider client={queryClient}>
       <ClerkProvider
-        allowedRedirectOrigins={[
-          "https://www.souf-estate.online",
-          "https://souf-estate.online",
-        ]}
-        publishableKey={PUBLISHABLE_KEY}
+    publishableKey={PUBLISHABLE_KEY}
+  allowedRedirectOrigins={["https://souf-estate.online"]}
+  signInUrl="/sign-in"
+  signUpUrl="/sign-in"
+  signInFallbackRedirectUrl="/"
+  signUpFallbackRedirectUrl="/"
+  afterSignOutUrl="/"
+      
         appearance={{ elements: { footerAction: { display: "none" } } }}
       >
         <SWRegister />
