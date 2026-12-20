@@ -97,7 +97,7 @@ export default function Navbar() {
 
   const NavbarContent = ({ isFixed }) => (
     <div className="max-w-8xl mx-auto px-4 sm:px-6">
-      <div className="flex items-center justify-between h-12">
+      <div className="flex items-center justify-between h-12" dir="ltr">
         <div className="flex shrink-0">
           <Link to="/" className="flex items-center h-10">     
             {isFixed ?  <img src="/LOGO4.png" className="w-auto h-full" alt="Logo" width="187" height="40" fetchpriority="high" /> 
@@ -134,7 +134,7 @@ export default function Navbar() {
                       alt={user?.firstName || "Profile"} 
                       className="w-8 h-8 rounded-full border-2 transform-stroke transition-all  border-yellow-500 object-cover" 
                     />
-                    <span className={`hidden lg:inline text-sm font-medium ${isFixed ? "text-gray-900" : "text-white"}`}>
+                    <span className={`hidden lg:inline text-sm font-medium ${isFixed ? "text-gray-900" : "text-white"}`} dir="rtl">
                         {user?.firstName}
                     </span>
                 </button>
@@ -190,7 +190,7 @@ export default function Navbar() {
           ) : (
             <div className="hidden lg:flex gap-2">
               <Link to="/sign-in">
-                <Button variant="outline"  size="sm" className={` transition-all ${isFixed ?  "text-gray-900 hover:bg-yellow-400  bg-yellow-300 border-gray-900" : "text-black bg-yellow-300 hover:text-black border-black shadow-2xs hover:bg-yellow-400 "} text-[14px]`}>
+                <Button variant="outline" size="sm" className={` transition-all ${isFixed ?  "text-gray-900 hover:bg-yellow-400  bg-yellow-300 border-gray-900" : "text-black bg-yellow-300 hover:text-black border-black shadow-2xs hover:bg-yellow-400 "} text-[14px]`} dir="rtl">
                  تسجيل الدخول
                 </Button>
               </Link>
@@ -275,7 +275,7 @@ export default function Navbar() {
                     <Link to="/account" onClick={(e) => { e.stopPropagation(); closeSidebar(); }}>
                        <Button variant="outline" className="w-full text-white border-black/20">الملف الشخصي</Button>
                     </Link>
-                    <Button variant="destructive"className=" w-full bottom-0 text-red-600 border border-black bg-yellow-200 hover:bg-yellow-100" onClick={() => { signOut(); setMobileMenuOpen(false); }}>تسجيل الخروج </Button>
+                    <Button variant="destructive"className=" w-full bottom-0 text-red-600 border border-black _active_18ph6_14  bg-transparent hover:bg-yellow-100" onClick={() => { signOut(); setMobileMenuOpen(false); }}>تسجيل الخروج </Button>
                   </div>
                    </div>
                 ) : (
