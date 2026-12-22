@@ -1,7 +1,7 @@
 import { useUser, RedirectToSignIn } from "@clerk/clerk-react";
 import { Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import apiRequest from "../../lib/apiRequest";
 
 export default function AdminRoute({ children }) {
   const { user, isLoaded } = useUser();
@@ -11,7 +11,7 @@ export default function AdminRoute({ children }) {
   useEffect(() => {
     const fetchRole = async () => {
       try {
-        const res = await axios.get("/api/me");
+        const res = await apiRequest.get("/api/users/me");
         setRole(res.data.role);
       } catch (err) {
         console.error(err);
