@@ -10,3 +10,5 @@ export function MainCharts() {
     </div>
   )
 }
+
+export default MainCharts;
