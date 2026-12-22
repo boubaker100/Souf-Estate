@@ -26,11 +26,10 @@ function RenderWarmer() {
 }
 
 function SWRegister() {
-  const {
-    needRefresh: [needRefresh, setNeedRefresh],
-   
-  } = useRegisterSW({
-    onNeedRefresh() {},
+  const { updateServiceWorker } = useRegisterSW({
+    onNeedRefresh() {
+      updateServiceWorker(true);
+    },
     onRegisteredSW(swUrl) {
       console.log("SW registered:", swUrl);
     },
@@ -39,9 +38,7 @@ function SWRegister() {
     },
   });
 
-  if (!needRefresh) return null;
-
- 
+  return null;
 }
 
 ReactDOM.createRoot(document.getElementById("root")).render(

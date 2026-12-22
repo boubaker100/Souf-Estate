@@ -9,7 +9,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'LOGO3.webp', 'souf.webp'],
       manifest: {
         name: 'Souf Estate - عقارات سوف',
@@ -39,8 +39,10 @@ export default defineConfig({
     /^\/sign-up/,
     /^\/v1\/oauth_callback/,
   ],
-        cleanupOutdatedCaches: true,
-        runtimeCaching: [
+cleanupOutdatedCaches: true,
+skipWaiting: true,
+clientsClaim: true,
+runtimeCaching: [
           {
             urlPattern: /^https:\/\/clerk\.souf-estate\.online\/.*/i,
             handler: 'NetworkOnly',
