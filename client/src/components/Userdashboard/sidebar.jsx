@@ -30,10 +30,10 @@ export default function Sidebar({ role, collapsed, setCollapsed, mobileOpen, set
   const SidebarContent = (
     <motion.aside
       // تغيير اتجاه الحركة من اليسار (-40 بدلاً من 40)
-      initial={{ x: -40, opacity: 0 }}
+      initial={{ x: 40, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
       // تغيير border-l إلى border-r لأن السايد بار صار يساراً
-      className={`h-full bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 p-4 transition-all duration-300 flex flex-col justify-between ${
+      className={`h-full bg-white dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 p-4 transition-all duration-300 flex flex-col justify-between ${
         collapsed ? "w-20" : "w-64"
       }`}
     >
@@ -83,7 +83,7 @@ export default function Sidebar({ role, collapsed, setCollapsed, mobileOpen, set
   return (
     <>
       {/* 1. السايد بار للشاشات الكبيرة: تغيير right-0 إلى left-0 */}
-      <div className="hidden lg:block fixed left-0 top-16 h-[calc(100vh-4rem)] z-30">
+      <div className="hidden lg:block fixed right-0 top-16 h-[calc(100vh-4rem)] z-30">
         {SidebarContent}
       </div>
 

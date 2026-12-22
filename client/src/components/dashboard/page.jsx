@@ -13,7 +13,7 @@ export default function Page() {
         "--header-height": "calc(var(--spacing) * 12)",
       }}
     >
-      <AppSidebar variant="inset" />
+      <AppSidebar variant="inset" side="right" />
 
       <SidebarInset>
         <SiteHeader />
