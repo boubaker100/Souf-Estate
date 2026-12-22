@@ -24,32 +24,89 @@ export const requireAuth = async (req, res, next) => {
       return res.status(401).json({ success: false, message: "غير مصرح — يجب تسجيل الدخول" });
     }
 
-    // البحث عن المستخدم في قاعدة البيانات
-    let user = await prisma.user.findUnique({
-      where: { clerkId: clerkUserId },
-    });
+    // البحث عن المستخدم في قاعدة البيانات مع معالجة اختلاف تنسيق clerkId
+    const normalizedClerkId = clerkUserId.trim();
+    const ensuredClerkId = normalizedClerkId.startsWith("user_")
+      ? normalizedClerkId
+      : `user_${normalizedClerkId}`;
+    const clerkIdCandidates = [...new Set([ensuredClerkId, normalizedClerkId])];
 
-    // إذا لم يكن موجوداً، قم بإنشائه تلقائياً باستخدام بيانات Clerk
+    let user = null;
+    for (const candidate of clerkIdCandidates) {
+      user = await prisma.user.findUnique({ where: { clerkId: candidate } });
+      if (user) break;
+    }
+
+    // إذا لم يُعثر على المستخدم عبر clerkId، حاول البحث عبر البريد الإلكتروني من Clerk
+    if (!user) {
+      let clerkUser;
+      try {
+        clerkUser = await fetchClerkUser(normalizedClerkId);
+      } catch (clerkErr) {
+        console.warn("⚠️ Clerk API غير متاح، سيتم المتابعة دون بحث عبر البريد:", clerkErr.message);
+        clerkUser = null;
+      }
+
+      if (clerkUser?.email_addresses?.length) {
+        const primaryEmail = clerkUser.email_addresses.find(
+          (e) => e.id === clerkUser.primary_email_address_id
+        )?.email_address;
+
+        if (primaryEmail) {
+          user = await prisma.user.findUnique({ where: { email: primaryEmail } });
+        }
+      }
+    }
+
+    // إذا لم يُعثر على المستخدم نهائياً، قم بإنشائه تلقائياً باستخدام بيانات Clerk
     if (!user) {
       console.log(`🆕 إنشاء مستخدم جديد تلقائياً: clerkId = ${clerkUserId}`);
-      
-      // جلب بيانات المستخدم من Clerk
-      const clerkUser = await fetchClerkUser(clerkUserId);
-      
-      // استخراج البريد الإلكتروني الأساسي
-      const primaryEmail = clerkUser.email_addresses.find(
-        (e) => e.id === clerkUser.primary_email_address_id
-      )?.email_address || "";
 
-      user = await prisma.user.create({
-        data: {
-          clerkId: clerkUserId,
-          email: primaryEmail,
-          username: clerkUser.username || clerkUser.first_name || `user_${Date.now()}`,
-          avatar: clerkUser.profile_image_url || "",
-          role: "USER",
-        },
-      });
+      let clerkUser;
+      try {
+        clerkUser = await fetchClerkUser(normalizedClerkId);
+      } catch (clerkErr) {
+        console.warn("⚠️ Clerk API غير متاح، سيتم إنشاء المستخدم ببيانات أساسية:", clerkErr.message);
+        clerkUser = null;
+      }
+
+      // استخراج البريد الإلكتروني الأساسي (نستخدم null بدلاً من "" لتجنب انتهاك @unique)
+      const primaryEmail = clerkUser?.email_addresses?.find(
+        (e) => e.id === clerkUser.primary_email_address_id
+      )?.email_address || null;
+
+      // اسم مستخدم افتراضي يحتوي على جزء من clerkUserId مع مSuffix عشوائي لضمان التفرد تحت @unique
+      const randomSuffix = Math.random().toString(36).slice(2, 8);
+      const fallbackUsername = `user_${normalizedClerkId.slice(-8)}`;
+      const baseUsername = clerkUser?.username || clerkUser?.first_name || fallbackUsername;
+      const username = `${baseUsername}_${randomSuffix}`;
+
+      try {
+        user = await prisma.user.create({
+          data: {
+            clerkId: normalizedClerkId,
+            email: primaryEmail,
+            username,
+            avatar: clerkUser?.profile_image_url || "",
+            role: "USER",
+          },
+        });
+      } catch (createErr) {
+        // إذا فشل الإنشاء بسبب انتهاك unique، حاول البحث مرة أخرى عبر clerkId والبريد
+        user = await prisma.user.findUnique({ where: { clerkId: normalizedClerkId } });
+        if (!user && primaryEmail) {
+          user = await prisma.user.findUnique({ where: { email: primaryEmail } });
+        }
+        if (!user) throw createErr;
+      }
+    }
+
+    // توافق clerkId في قاعدة البيانات مع القيمة الواردة من Clerk للمستقبل
+    if (user && user.clerkId !== normalizedClerkId) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { clerkId: normalizedClerkId },
+      }).catch(console.error);
     }
 
     // التحقق من الحظر
