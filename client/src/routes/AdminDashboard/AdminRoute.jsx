@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import apiRequest from "../../lib/apiRequest";
 
 export default function AdminRoute({ children }) {
-  const { user, isLoaded } = useUser();
+  const { user, isLoaded, isSignedIn } = useUser();
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -20,8 +20,8 @@ export default function AdminRoute({ children }) {
       }
     };
 
-    if (user) fetchRole();
-  }, [user]);
+    if (isLoaded && isSignedIn && user) fetchRole();
+  }, [user, isLoaded, isSignedIn]);
 
   if (!isLoaded || loading) return <div>Checking permissions...</div>;
 
