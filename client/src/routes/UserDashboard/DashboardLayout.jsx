@@ -53,7 +53,7 @@ export default function DashboardLayout() {
             وتغيير lg:mr-64 إلى lg:ml-64 
             لكي نترك مساحة فارغة من ناحية اليسار للسايد بار 
           */}
-          <div className={` flex-1 flex flex-col transition-all duration-300 ${collapsed ? 'lg:mr-20' : 'lg:mr-64'}`}>
+          <div className={` flex-1 flex flex-col transition-all duration-300 ${collapsed ? 'lg:ml-20' : 'lg:ml-64'}`}>
             <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
