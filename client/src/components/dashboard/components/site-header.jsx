@@ -12,14 +12,7 @@ export function SiteHeader() {
         <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
         <h1 className="text-base font-medium">Documents</h1>
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="ghost" asChild size="sm" className="hidden sm:flex">
-            <Link
-              to="/"
-              rel="noopener noreferrer"
-              className="dark:text-foreground hover:bg-gray-700 hover:text-white bg-black text-white">
-              Home Page
-            </Link>
-          </Button>
+          <Button variant="ghost" render={<Link to="/" rel="noopener noreferrer" className="dark:text-foreground hover:bg-gray-700 hover:text-white  text-white">Home Page</Link>} size="sm" className="hidden sm:flex" />
         </div>
       </div>
     </header>
