@@ -26,10 +26,7 @@ function RenderWarmer() {
 }
 
 function SWRegister() {
-  const { updateServiceWorker } = useRegisterSW({
-    onNeedRefresh() {
-      updateServiceWorker(true);
-    },
+  useRegisterSW({
     onRegisteredSW(swUrl) {
       console.log("SW registered:", swUrl);
     },

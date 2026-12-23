@@ -33,8 +33,8 @@ import {
 
 const data = {
   user: {
-    name: "shadcn",
-    email: "m@example.com",
+    name: "boubaker",
+    email: "bakerbarca@gmail.com",
     avatar: "/noavatar.jpg",
   },
   navMain: [
@@ -159,8 +159,7 @@ export function AppSidebar({
       </SidebarHeader>
       <SidebarContent>
         <NavMain items={data.navMain} />
-        <NavDocuments items={data.documents} />
-        <NavSecondary items={data.navSecondary} className="mt-auto" />
+      
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={data.user} />
