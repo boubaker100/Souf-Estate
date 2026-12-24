@@ -8,14 +8,14 @@ export const SAVED_POSTS_KEY = ["saved-posts"];
 
 // يجلب قائمة الإعلانات المحفوظة للمستخدم الحالي (فقط عند تسجيل الدخول).
 export function useSavedPostsQuery() {
-  const { isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn } = useAuth();
   return useQuery({
     queryKey: SAVED_POSTS_KEY,
     queryFn: async () => {
       const res = await apiRequest.get("/api/dashboard/saved");
       return res.data?.data || [];
     },
-    enabled: isSignedIn,
+    enabled: isLoaded && isSignedIn,
     staleTime: 30_000,
   });
 }
