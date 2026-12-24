@@ -27,9 +27,7 @@ function RenderWarmer() {
 
 function SWRegister() {
   useRegisterSW({
-    onRegisteredSW(swUrl) {
-      console.log("SW registered:", swUrl);
-    },
+
     onRegisterError(error) {
       console.error("SW registration error:", error);
     },

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { LayoutTextFlip } from "../ui/layout-text-flip";
 import { Highlight } from "../ui/hero-highlight";
@@ -46,7 +46,6 @@ export default function HeroTemplate({
   className = "",
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const imgRef = useRef(null);
   const currentIndexRef = useRef(0);
   const navigate = useNavigate();
   const [scrollY, setScrollY] = useState(0);
@@ -98,35 +97,14 @@ export default function HeroTemplate({
   useEffect(() => {
     if (images.length <= 1) return;
 
-    let cancelled = false;
-    const timer = setInterval(async () => {
+    const timer = setInterval(() => {
       const next = (currentIndexRef.current + 1) % images.length;
-      const img = new Image();
-      img.src = images[next];
-      try {
-        await img.decode();
-      } catch (e) {
-        // broken image — advance anyway, onError will fall back to /souf.webp
-      }
-      if (cancelled) return;
       currentIndexRef.current = next;
       setCurrentImageIndex(next);
     }, interval);
 
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
+    return () => clearInterval(timer);
   }, [images.length, interval]);
-
-  // إعادة تشغيل أنيميشن kenburns при تغيير الصورة (بدون remount)
-  useLayoutEffect(() => {
-    const el = imgRef.current;
-    if (!el) return;
-    el.style.animation = "none";
-    void el.offsetHeight; // force reflow
-    el.style.animation = "";
-  }, [currentImageIndex]);
 
   const elOuedCommunes = [
     "الوادي",
@@ -157,20 +135,27 @@ export default function HeroTemplate({
     <div
       className={`shadow-2xl relative w-full h-screen overflow-hidden  ${className}`}
     >
-      {/* Slides Container */}
-
-      <motion.img
-        ref={imgRef}
-        fetchpriority="high"
-        loading="eager"
-        decoding="async"
-        alt={`صورة عقار ${currentImageIndex + 1}`}
-        className="absolute inset-0 w-full h-screen object-cover kenburns-down"
-        src={images[currentImageIndex]}
-        onError={(e) => {
-          e.currentTarget.src = "/souf.webp";
-        }}
-      />
+      {/* Slides Container — all slides stacked, crossfade via opacity */}
+      {images.map((src, index) => (
+        <motion.img
+          key={src}
+          fetchpriority={index === 0 ? "high" : "low"}
+          loading={index === 0 ? "eager" : "lazy"}
+          decoding="async"
+          alt={`صورة عقار ${index + 1}`}
+          aria-hidden={index !== currentImageIndex}
+          data-active={index === currentImageIndex}
+          className={
+            "absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out " +
+            (index === currentImageIndex ? "kenburns-down" : "")
+          }
+          style={{ opacity: index === currentImageIndex ? 1 : 0 }}
+          src={src}
+          onError={(e) => {
+            e.currentTarget.src = "/souf.webp";
+          }}
+        />
+      ))}
 
       <div className=" absolute w-full h-50 top-0  bg-gradient-to-b from-black/100 " />
 
