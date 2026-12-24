@@ -248,27 +248,31 @@ export default function Navbar() {
 
   return (
     <>
-      {isHomePage && (
-        <nav className="absolute top-1 left-0 right-0 z-30 w-full py-0 bg-transparent">
-          <NavbarContent isFixed={false} />
-        </nav>
-      )}
-
-      <AnimatePresence>
-        {isCurrentlyFixed && (
+      {isHomePage ? (
+        isCurrentlyFixed ? (
           <motion.nav
-            initial={
-              !isHomePage ? { y: 0, opacity: 1 } : { y: -100, opacity: 0 }
-            }
+            initial={!isHomePage ? { y: 0, opacity: 1 } : { y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -100, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="fixed top-0 left-0 right-0 z-50 w-full py-0 bg-white/30 backdrop-blur shadow-md border-b border-gray-200"
           >
             <NavbarContent isFixed={true} />
           </motion.nav>
-        )}
-      </AnimatePresence>
+        ) : (
+          <nav className="absolute top-1 left-0 right-0 z-30 w-full py-0 bg-transparent">
+            <NavbarContent isFixed={false} />
+          </nav>
+        )
+      ) : (
+        <motion.nav
+          initial={{ y: 0, opacity: 1 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.3, ease: "easeInOut" }}
+          className="fixed top-0 left-0 right-0 z-50 w-full py-0 bg-white/30 backdrop-blur shadow-md border-b border-gray-200"
+        >
+          <NavbarContent isFixed={true} />
+        </motion.nav>
+      )}
 
       <AnimatePresence>
         {mobileMenuOpen && (

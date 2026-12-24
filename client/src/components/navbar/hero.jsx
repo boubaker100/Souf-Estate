@@ -161,8 +161,8 @@ export default function HeroTemplate({
 
       {/* Content */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ y: 20 }}
+        animate={{ y: 0 }}
         transition={{ duration: 0.8, delay: 0.2 }}
         className="relative sm:h-180 h-160 flex flex-col justify-center items-center text-center text-white px-4 sm:px-6 lg:px-8 py-2"
       >
