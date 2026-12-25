@@ -135,27 +135,37 @@ export default function HeroTemplate({
     <div
       className={`shadow-2xl relative w-full h-screen overflow-hidden  ${className}`}
     >
-      {/* Slides Container — all slides stacked, crossfade via opacity */}
-      {images.map((src, index) => (
-        <motion.img
-          key={src}
-          fetchpriority={index === 0 ? "high" : "low"}
-          loading={index === 0 ? "eager" : "lazy"}
-          decoding="async"
-          alt={`صورة عقار ${index + 1}`}
-          aria-hidden={index !== currentImageIndex}
-          data-active={index === currentImageIndex}
-          className={
-            "absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out " +
-            (index === currentImageIndex ? "kenburns-down" : "")
-          }
-          style={{ opacity: index === currentImageIndex ? 1 : 0 }}
-          src={src}
-          onError={(e) => {
-            e.currentTarget.src = "/souf.webp";
-          }}
-        />
-      ))}
+       {/* Slides Container — only current + next slide mounted */}
+      {(() => {
+        const nextIndex = (currentImageIndex + 1) % images.length;
+        const slides = [
+          { idx: currentImageIndex, opacity: 1, eager: currentImageIndex === 0 },
+          { idx: nextIndex, opacity: 0, eager: false },
+        ];
+        return slides.map((slide) => {
+          const src = images[slide.idx];
+          return (
+            <motion.img
+              key={src}
+              fetchpriority={slide.eager ? "high" : "low"}
+              loading={slide.eager ? "eager" : "lazy"}
+              decoding="async"
+              alt={`صورة عقار ${slide.idx + 1}`}
+              aria-hidden={slide.opacity !== 1}
+              data-active={slide.idx === currentImageIndex}
+              className={
+                "absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out " +
+                (slide.idx === currentImageIndex ? "kenburns-down" : "")
+              }
+              style={{ opacity: slide.opacity }}
+              src={src}
+              onError={(e) => {
+                e.currentTarget.src = "/souf.webp";
+              }}
+            />
+          );
+        });
+      })()}
 
       <div className=" absolute w-full h-50 top-0  bg-gradient-to-b from-black/100 " />
 
