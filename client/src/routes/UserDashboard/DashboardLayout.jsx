@@ -1,6 +1,6 @@
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 // 1. استدعاء الناف بار الأصلي للموقع بدلاً من هيدر الداشبورد
 import { Menu, ChevronLeft } from "lucide-react";
@@ -11,6 +11,13 @@ import ToastProvider from "@/components/Userdashboard/toastProvider";
 export default function DashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const { pathname } = useLocation();
+
+  // Reset the mobile drawer on every route change (runs before paint so the
+  // drawer never flashes open on /dashboard/saved, /dashboard/add, etc.)
+  useLayoutEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
 
   return (
     <ToastProvider>

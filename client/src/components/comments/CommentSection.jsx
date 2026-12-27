@@ -6,6 +6,7 @@ import { ar } from "date-fns/locale";
 import { MessageCircle, Trash2, CornerDownLeft } from "lucide-react";
 import apiRequest from "@/lib/apiRequest";
 import { Link } from "react-router-dom";
+import { CommentsSkeleton } from "@/components/ui/page-skeletons";
 
 // عدد مستويات الردود المسموح عرضها بمسافة بادئة متزايدة قبل تسطيح الباقي،
 // لتفادي تعليقات تنزلق خارج الشاشة على الهاتف عند تداخل عميق جداً
@@ -126,7 +127,7 @@ export default function CommentSection({ postId }) {
 
       {/* قائمة التعليقات */}
       {loading ? (
-        <p className="text-sm text-gray-400">جاري تحميل التعليقات...</p>
+        <CommentsSkeleton />
       ) : comments.length === 0 ? (
         <p className="text-sm text-gray-400">لا توجد تعليقات بعد، كن أول من يعلّق.</p>
       ) : (

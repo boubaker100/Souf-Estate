@@ -51,12 +51,13 @@ runtimeCaching: [
             urlPattern: /^https:\/\/accounts\.souf-estate\.online\/.*/i,
             handler: 'NetworkOnly',
           },
-          {
-            urlPattern: /\.(?:png|jpg|jpeg|svg|webp|gif)$/i,
-            
-            handler: 'NetworkOnly',
-          },
-        ],
+        {
+          urlPattern: ({ url }) =>
+            url.origin === self.location.origin &&
+            /\.(?:png|jpg|jpeg|svg|webp|gif)$/i.test(url.pathname),
+          handler: 'NetworkOnly',
+        },
+      ],
       },
     }),
   ],

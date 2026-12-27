@@ -382,7 +382,7 @@ export default function NewPostPage() {
   ].filter((o) => o.show);
 
   return (
-    <div className="min-h-screen bg-gray-100 py-8 px-4 sm:px-6 lg:px-8" dir="rtl">
+    <div className="min-h-screen bg-gray-100 py-0 px-0 sm:px-6 lg:px-8 m-auto" dir="rtl">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

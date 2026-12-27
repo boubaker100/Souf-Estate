@@ -17,6 +17,7 @@ import UploadWidget from "@/components/ui/uploadWidget/UploadWidget";
 import apiRequest from "@/lib/apiRequest";
 import { toast } from "sonner";
 import { usePropertyFormLogic } from "@/lib/Usepropertyformlogic";
+import { FormSkeleton } from "@/components/ui/page-skeletons";
 
 const municipalities = [
   "الوادي", "الرباح", "وادي العلندة", "البياضة", "النخلة", "قمار", "كوينين",
@@ -407,11 +408,7 @@ export default function EditPostPage() {
   ].filter((o) => o.show);
 
   if (pageLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <p className="text-xl text-gray-600">جاري تحميل بيانات الإعلان...</p>
-      </div>
-    );
+    return <FormSkeleton />;
   }
 
   return (

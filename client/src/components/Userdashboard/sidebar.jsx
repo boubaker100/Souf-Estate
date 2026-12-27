@@ -8,14 +8,13 @@ import {
   Menu,
   X,
   PlusCircle,
-  Bookmark
+  Bookmark,
 } from "lucide-react";
 
 const userLinks = [
   { to: "/dashboard/add", label: "نشر إعلان جديد", icon: PlusCircle },
   { to: "/dashboard/my-posts", label: "إعلاناتي", icon: FileText },
   { to: "/dashboard/saved", label: "الإعلانات المحفوظة", icon: Bookmark },
-  { to: "/account", label: "إعدادات الحساب", icon: Settings },
 ];
 
 const adminLinks = [
@@ -24,7 +23,13 @@ const adminLinks = [
   { to: "/admin/posts", label: "الإعلانات", icon: FileText },
 ];
 
-export default function Sidebar({ role, collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
+export default function Sidebar({
+  role,
+  collapsed,
+  setCollapsed,
+  mobileOpen,
+  setMobileOpen,
+}) {
   const links = role === "ADMIN" ? adminLinks : userLinks;
 
   const SidebarContent = (
@@ -44,7 +49,7 @@ export default function Sidebar({ role, collapsed, setCollapsed, mobileOpen, set
               {role === "ADMIN" ? "لوحة الإدارة" : "القائمة السريعة"}
             </span>
           )}
-          <button 
+          <button
             onClick={() => setCollapsed(!collapsed)}
             className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
           >
@@ -95,20 +100,20 @@ export default function Sidebar({ role, collapsed, setCollapsed, mobileOpen, set
               className="fixed inset-0 bg-black/50 z-50 lg:hidden backdrop-blur-sm"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
               onClick={() => setMobileOpen(false)}
             />
 
-            {/* تغيير right-0 إلى left-0 وتعديل x ليفتح من اليسار (-100%) */}
+            {/* السايد بار يفتح من اليمين (Start في الـ RTL) وينزلق إلى اليسار */}
             <motion.div
               className="fixed right-0 top-0 bottom-0 w-72 bg-white dark:bg-gray-800 z-50 shadow-2xl p-5 lg:hidden flex flex-col"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
             >
               <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-100 dark:border-gray-700">
-                <span className="font-bold text-lg text-gray-800 dark:text-white">قائمة التحكم</span>
+                <span className="font-bold text-lg text-gray-800 dark:text-white">
+                  قائمة التحكم
+                </span>
                 <button
                   className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-600 dark:text-gray-300"
                   onClick={() => setMobileOpen(false)}

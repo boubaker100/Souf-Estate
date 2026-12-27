@@ -1,4 +1,4 @@
-"use client";
+
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -15,16 +15,18 @@ function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
-function usePreloadImages(images, currentIndex, isFullscreen) {
+function usePreloadImages(images, currentIndex, isFullscreen, markLoaded, isMountedRef) {
   React.useEffect(() => {
     if (!Array.isArray(images) || images.length === 0) return;
 
     const urls = new Set();
     const len = images.length;
+    const indexBySrc = new Map();
 
     const add = (index) => {
       if (index >= 0 && index < len && images[index]) {
         urls.add(images[index]);
+        indexBySrc.set(images[index], index);
       }
     };
 
@@ -33,14 +35,25 @@ function usePreloadImages(images, currentIndex, isFullscreen) {
     add(currentIndex + 1);
 
     if (isFullscreen) {
-      images.forEach((img) => {
-        if (img) urls.add(img);
+      images.forEach((img, idx) => {
+        if (img) {
+          urls.add(img);
+          indexBySrc.set(img, idx);
+        }
       });
     }
 
     const cache = [];
     urls.forEach((src) => {
       const img = new Image();
+      img.onload = () => {
+        if (isMountedRef.current) {
+          const idx = indexBySrc.get(src);
+          if (idx !== undefined) {
+            markLoaded((prev) => ({ ...prev, [idx]: true }));
+          }
+        }
+      };
       img.src = src;
       cache.push(img);
     });
@@ -48,7 +61,7 @@ function usePreloadImages(images, currentIndex, isFullscreen) {
     return () => {
       cache.length = 0;
     };
-  }, [images, currentIndex, isFullscreen]);
+  }, [images, currentIndex, isFullscreen, markLoaded, isMountedRef]);
 }
 
 export default function ImageCarousel({ images = [] }) {
@@ -66,6 +79,14 @@ export default function ImageCarousel({ images = [] }) {
   const [isDragging, setIsDragging] = React.useState(false);
   const [failedImages, setFailedImages] = React.useState(new Set());
   const dragStartRef = React.useRef({ x: 0, y: 0 });
+  const isMountedRef = React.useRef(true);
+
+  React.useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const [touchStartDist, setTouchStartDist] = React.useState(null);
 
@@ -74,7 +95,7 @@ export default function ImageCarousel({ images = [] }) {
     return clamp(current, 0, images.length - 1);
   }, [current, images.length]);
 
-  usePreloadImages(images, activeIndex, isFullscreen);
+  usePreloadImages(images, activeIndex, isFullscreen, setMainLoaded, isMountedRef);
 
   // Track main carousel selection.
   React.useEffect(() => {
@@ -264,7 +285,7 @@ export default function ImageCarousel({ images = [] }) {
     });
   }, []);
 
-  const PLACEHOLDER = "https://placehold.co/600x400?text=Image+Not+Found";
+  const PLACEHOLDER = "/souf.webp";
 
   if (!images.length) {
     return (
@@ -284,15 +305,12 @@ export default function ImageCarousel({ images = [] }) {
             setApi={setMainApi}
             opts={{ align: "start", loop: images.length > 1 }}
             className="w-full"
+            dir="rtl"
           >
             <CarouselContent>
               {images.map((img, i) => (
                 <CarouselItem key={`${img}-${i}`}>
-                  <div className="relative h-[50vh] md:h-[75vh] overflow-hidden bg-muted">
-                    {!mainLoaded[i] && (
-                      <div className="absolute inset-0 animate-pulse bg-muted" />
-                    )}
-
+                  <div className="relative h-[50vh] md:h-[75vh] overflow-hidden bg-neutral-900">
                     <img
                       src={failedImages.has(i) ? PLACEHOLDER : img}
                       alt={`Image ${i + 1}`}
@@ -301,10 +319,7 @@ export default function ImageCarousel({ images = [] }) {
                       decoding="async"
                       onError={() => handleImageError(i)}
                       onLoad={() => setMainLoaded((prev) => ({ ...prev, [i]: true }))}
-                      className={cn(
-                        "h-full w-full object-cover transition-opacity duration-300",
-                        mainLoaded[i] ? "opacity-100" : "opacity-0"
-                      )}
+                      className="h-full w-full object-cover"
                     />
 
                     <button
@@ -340,13 +355,14 @@ export default function ImageCarousel({ images = [] }) {
                   dragFree: false,
                 }}
                 className="w-full"
+                dir="rtl"
               >
-                <CarouselContent className="-ml-1">
+                <CarouselContent className="-ms-1">
                   {images.map((img, index) => (
                     <CarouselItem
                       key={`thumb-${img}-${index}`}
                       className={cn(
-                        "basis-1/6 lg:basis-1/4 pl-1",
+                        "basis-1/6 lg:basis-1/4 ps-1",
                         current === index ? "py-1" : "py-2"
                       )}
                     >
@@ -366,6 +382,7 @@ export default function ImageCarousel({ images = [] }) {
                         <img
                           src={img}
                           alt={`thumbnail ${index + 1}`}
+                          loading="lazy"
                           className="w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-110"
                         />
                       </button>
@@ -419,6 +436,7 @@ export default function ImageCarousel({ images = [] }) {
                   draggable: zoom === 1,
                 }}
                 className="w-full"
+                dir="rtl"
               >
                 <CarouselContent>
                   {images.map((img, i) => (

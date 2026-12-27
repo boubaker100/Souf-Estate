@@ -101,6 +101,18 @@ app.use(cookieParser());
 app.use(clerkMiddleware());
 
 // ============================================================
+// Health Check (before middleware to avoid side effects)
+// ============================================================
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.get("/api/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
+// ============================================================
 // Visitor Tracking
 // ============================================================
 
@@ -111,18 +123,6 @@ app.use(trackVisitor);
 // ============================================================
 
 app.use(globalLimiter);
-
-// ============================================================
-// Health Check
-// ============================================================
-
-app.get("/health", (_req, res) => {
-  res.json({ status: "ok" });
-});
-
-app.get("/api/health", (_req, res) => {
-  res.status(200).json({ status: "ok" });
-});
 
 // ============================================================
 // API Routes

@@ -1,6 +1,6 @@
 import { useNavigate, useLoaderData } from "react-router-dom";
 import DOMPurify from "dompurify";
-import { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { Maximize2, X, Bookmark, BookmarkCheck } from "lucide-react";
 import apiRequest from "../../lib/apiRequest";
@@ -52,7 +52,11 @@ const STRUCTURE_LABELS = {
 };
 
 const RENT_PERIOD_SUFFIX = { daily: "/يوم", monthly: "/شهر", yearly: "/سنة" };
-const RENT_PERIOD_LABELS = { daily: "بالأيام", monthly: "بالشهور", yearly: "بالسنوات" };
+const RENT_PERIOD_LABELS = {
+  daily: "بالأيام",
+  monthly: "بالشهور",
+  yearly: "بالسنوات",
+};
 
 const DOCUMENT_LABELS = {
   TITLE_DEED: "عقد ملكية",
@@ -86,15 +90,17 @@ function SinglePage() {
   const { user: clerkUser } = useUser();
   const isOwner = !!clerkUser?.id && clerkUser.id === post?.user?.clerkId;
   const avatarSrc = isOwner
-    ? (clerkUser?.imageUrl || "/noavatar.jpg")
-    : (post?.user?.avatar || "/noavatar.jpg");
+    ? clerkUser?.imageUrl || "/noavatar.jpg"
+    : post?.user?.avatar || "/noavatar.jpg";
   const navigate = useNavigate();
 
   const [copied, setCopied] = useState(false);
   const [mapExpanded, setMapExpanded] = useState(false);
+  const copyTimeoutRef = React.useRef(null);
 
   const isRent = post?.type === "rent";
-  const isBareLand = post?.property === "land" || post?.property === "farm_land";
+  const isBareLand =
+    post?.property === "land" || post?.property === "farm_land";
   const primaryPhone =
     Array.isArray(post?.phones) && post.phones.length > 0
       ? post.phones[0]
@@ -116,8 +122,19 @@ function SinglePage() {
   const handleCopyPhone = () => {
     navigator.clipboard.writeText(primaryPhone || "");
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000); // يعود الزر لطبيعته بعد ثانيتين
+    if (copyTimeoutRef.current) {
+      clearTimeout(copyTimeoutRef.current);
+    }
+    copyTimeoutRef.current = setTimeout(() => setCopied(false), 2000); // يعود الزر لطبيعته بعد ثانيتين
   };
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (!post?.id) return;
@@ -140,9 +157,7 @@ function SinglePage() {
       toast.success(nextSaved ? "تم حفظ الإعلان" : "تم إلغاء الحفظ");
     } catch (err) {
       const msg =
-        err?.response?.data?.message ||
-        err?.message ||
-        "فشل حفظ الإعلان";
+        err?.response?.data?.message || err?.message || "فشل حفظ الإعلان";
       toast.error(msg);
       console.error("Save error:", err);
     }
@@ -153,7 +168,8 @@ function SinglePage() {
     if (hasValue(post.hectares)) return `${post.hectares} هكتار`;
     if (hasValue(post.length) && hasValue(post.width)) {
       const total = Math.round(Number(post.length) * Number(post.width));
-      if (!Number.isNaN(total)) return `${post.length}×${post.width} م² (${total} م²)`;
+      if (!Number.isNaN(total))
+        return `${post.length}×${post.width} م² (${total} م²)`;
     }
     return null;
   };
@@ -171,7 +187,8 @@ function SinglePage() {
     {
       icon: "/pet.png",
       title: "عدد الحمامات",
-      value: !isBareLand && hasValue(post.bathrooms) ? `${post.bathrooms}` : null,
+      value:
+        !isBareLand && hasValue(post.bathrooms) ? `${post.bathrooms}` : null,
     },
     { icon: "/size.png", title: "المساحة", value: getAreaValue() },
     {
@@ -182,7 +199,10 @@ function SinglePage() {
     {
       icon: "/utility.png",
       title: "عدد الطوابق",
-      value: !isBareLand && hasValue(post.buildingFloors) ? `${post.buildingFloors}` : null,
+      value:
+        !isBareLand && hasValue(post.buildingFloors)
+          ? `${post.buildingFloors}`
+          : null,
     },
     {
       icon: "/size.png",
@@ -192,7 +212,10 @@ function SinglePage() {
     {
       icon: "/utility.png",
       title: "سنة البناء",
-      value: !isBareLand && hasValue(post.constructionYear) ? `${post.constructionYear}` : null,
+      value:
+        !isBareLand && hasValue(post.constructionYear)
+          ? `${post.constructionYear}`
+          : null,
     },
     {
       icon: "/pet.png",
@@ -202,7 +225,10 @@ function SinglePage() {
     {
       icon: "/fee.png",
       title: "مدة الكراء",
-      value: isRent && hasValue(post.rentPeriod) ? RENT_PERIOD_LABELS[post.rentPeriod] || post.rentPeriod : null,
+      value:
+        isRent && hasValue(post.rentPeriod)
+          ? RENT_PERIOD_LABELS[post.rentPeriod] || post.rentPeriod
+          : null,
     },
     {
       icon: "/utility.png",
@@ -214,16 +240,19 @@ function SinglePage() {
     {
       icon: "/utility.png",
       title: "حالة البناء",
-      value: !isBareLand && hasValue(post.constructionStatus)
-        ? BUILD_CONDITION_LABELS[post.constructionStatus] || post.constructionStatus
-        : null,
+      value:
+        !isBareLand && hasValue(post.constructionStatus)
+          ? BUILD_CONDITION_LABELS[post.constructionStatus] ||
+            post.constructionStatus
+          : null,
     },
     {
       icon: "/utility.png",
       title: "بنية العقار",
-      value: !isBareLand && hasValue(post.buildingMaterial)
-        ? STRUCTURE_LABELS[post.buildingMaterial] || post.buildingMaterial
-        : null,
+      value:
+        !isBareLand && hasValue(post.buildingMaterial)
+          ? STRUCTURE_LABELS[post.buildingMaterial] || post.buildingMaterial
+          : null,
     },
   ].filter((spec) => hasValue(spec.value));
 
@@ -243,153 +272,61 @@ function SinglePage() {
     ? post.ownershipDocuments.map((d) => DOCUMENT_LABELS[d] || d)
     : [];
 
-  return (
-    
-    <div className="flex flex-col lg:flex-row h-full min-h-screen mt-15 bg-gray-50">
-        
-      
-      {/* القسم الرئيسي */}
-      <div className="flex-1 p-4 lg:p-8 overflow-y-auto">
-        <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-          <ImageCarousel images={Array.isArray(post.images) && post.images.length > 0 ? post.images : ["/souf.webp"]} />
-
-          <div className="p-6 md:p-10">
-            {/* بطاقة المعلن */}
-            <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl mb-8 border border-gray-100">
-              <img
-                src={avatarSrc}
-                alt="user"
-                className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm"
-                onError={(e) => { e.currentTarget.src = "/noavatar.jpg"; }}
-              />
-              <div className=" gap-2">
-                <p className="font-bold text-gray-800">
-                  {post.user?.username || "مستخدم"}
-                </p>
-
-                <p className="text-[14px] text-gray-500 mt-0.5">
-                  {(() => {
-                    const date = new Date(post.createdAt);
-                    const day = date.getDate();
-                    const month = date.getMonth() + 1;
-                    const year = date.getFullYear();
-                    return `${year}-${month}-${day}`;
-                  })()}
-                </p>
-              </div>
-            </div>
-
-            {/* العنوان والسعر */}
-            <div className="flex justify-between items-start gap-4 mb-8">
-              <div className="space-y-3">
-                <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
-                  {displayTitle}
-                </h1>
-
-                {/* الموقع */}
-                <div className="flex items-center gap-2 text-gray-500 font-medium">
-                  <img
-                    src="/pin.png"
-                    alt="location"
-                    className="w-4 h-4 opacity-70"
-                  />
-                  <span>
-                    {[post.neighborhood, post.city].filter(hasValue).join(" - ") || post.city}
-                  </span>
-                </div>
-
-                {/* زر نسخ الرقم */}
-                {hasValue(primaryPhone) && (
-                  <div className="flex">
-                    <button
-                      onClick={handleCopyPhone}
-                      className={`mt-8 flex items-center gap-4 px-3 py-1.5 rounded-lg font-bold  transition-all border ${
-                        copied
-                          ? " text-green-800 font-semibold border-green-200"
-                          : " text-gray-600 bg-gray-50 border-gray-300 hover:bg-gray-200"
-                      }`}
-                    >
-                      <img src="/phone.png" alt="phone" className="w-4 h-4 " />
-                      {copied ? "تم النسخ ! " : primaryPhone}
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="text-2xl font-bold text-lime-700 bg-lime-50 px-4 py-2 rounded-xl border border-lime-100 whitespace-nowrap">
-                {formatPrice(post.price)}
-                {isRent && post.rentPeriod && (
-                  <span className="text-sm font-medium text-lime-600">
-                    {RENT_PERIOD_SUFFIX[post.rentPeriod] || ""}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <hr className="border-gray-100 mb-8" />
-
-            {/* الوصف */}
-            {hasValue(post.description) && (
-              <div className="prose prose-lg max-w-none text-gray-600 leading-relaxed">
-                <h3 className="text-xl font-bold text-gray-800 mb-4">
-                  تفاصيل العقار
-                </h3>
-                <div
-                  dangerouslySetInnerHTML={{
-                    __html: DOMPurify.sanitize(post.description),
-                  }}
-                ></div>
-              </div>
-            )}
-
-            {/* التعليقات — تظهر هنا فقط في سطح المكتب (تحت الوصف مباشرة).
-                في الهاتف تظهر لاحقاً أسفل زر "حفظ الإعلان" في القسم الجانبي. */}
-            <div className="hidden lg:block">
-              <CommentSection postId={post.id} />
-            </div>
-          </div>
+  // المواصفات السريعة: سطح المكتب تُعرض في القسم الجانبي، والجوال تُعرف قبل
+  // "تفاصيل العقار" في القسم الرئيسي.
+  const renderQuickSpecs = () =>
+    quickSpecs.length > 0 ? (
+      <div>
+        <h3 className="font-bold text-lg text-gray-800 mb-4">
+          مواصفات سريعة
+        </h3>
+        <div className="grid grid-cols-2 gap-3">
+          {quickSpecs.map((spec, i) => (
+            <FeatureCard
+              key={i}
+              icon={spec.icon}
+              title={spec.title}
+              value={spec.value}
+            />
+          ))}
         </div>
       </div>
+    ) : null;
 
-      {/* القسم الجانبي */}
-      <div className="w-full lg:w-[400px] bg-white border-l border-gray-100 p-6 lg:p-8 overflow-y-auto">
+  // الخدمات المتوفرة: سطح المكتب أسفل المواصفات السريعة في القسم الجانبي،
+  // والجوال تُعرض مباشرة أسفلها في القسم الرئيسي.
+  const renderAmenities = () =>
+    amenities.length > 0 ? (
+      <div className="mt-8">
+        <h3 className="font-bold text-lg text-gray-800 mb-4">
+          الخدمات المتوفرة
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {amenities.map((a, i) => (
+            <span
+              key={i}
+              className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100"
+            >
+              {a}
+            </span>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
+  return (
+    <div className="flex flex-col lg:flex-row h-full min-h-screen mt-15 bg-gray-50">
+      {/* القسم الجانبي — المواصفات والخريطة والأزرار (يمين في اتجاه RTL) */}
+      <div className="order-2 w-full lg:order-1 lg:w-[400px] bg-white border-l border-gray-100 p-6 lg:p-8 overflow-y-auto">
         <section className="space-y-8">
-          {/* مواصفات سريعة — تعرض الآن كل الحقول المتوفرة من نموذج الإضافة */}
+          {/* مواصفات سريعة — سطح المكتب (في القسم الجانبي) */}
           {quickSpecs.length > 0 && (
-            <div>
-              <h3 className="font-bold text-lg text-gray-800 mb-4">
-                مواصفات سريعة
-              </h3>
-              <div className="grid grid-cols-2 gap-3">
-                {quickSpecs.map((spec, i) => (
-                  <FeatureCard
-                    key={i}
-                    icon={spec.icon}
-                    title={spec.title}
-                    value={spec.value}
-                  />
-                ))}
-              </div>
-            </div>
+            <div className="hidden lg:block">{renderQuickSpecs()}</div>
           )}
 
-          {/* المرافق المتوفرة */}
+          {/* المرافق المتوفرة — سطح المكتب (أسفل المواصفات السريعة) */}
           {amenities.length > 0 && (
-            <div>
-              <h3 className="font-bold text-lg text-gray-800 mb-4">
-                الخدمات المتوفرة
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {amenities.map((a, i) => (
-                  <span
-                    key={i}
-                    className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100"
-                  >
-                    {a}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <div className="hidden lg:block">{renderAmenities()}</div>
           )}
 
           {/* الوثائق المتوفرة (لإعلانات البيع فقط) */}
@@ -453,27 +390,140 @@ function SinglePage() {
                 اتصل الآن
               </a>
             )}
-<button
-               disabled={isSaving}
-               onClick={handleSave}
-               aria-label={saved ? "remove from saved" : "save the listing"}
-               className={`w-full font-bold py-4 rounded-xl border-2 transition flex items-center justify-center gap-2 ${
-                 saved
-                   ? "bg-orange-100 border-orange-500 text-orange-700"
-                   : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"
-               }`}
-             >
-               {saved ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}
-               {saved ? "تم الحفظ" : "حفظ الإعلان"}
-             </button>
-          </div>
-
-          {/* التعليقات — نسخة الهاتف فقط، تظهر آخر شيء في الصفحة (بعد زر
-              حفظ الإعلان)، بينما نسخة سطح المكتب تظهر تحت الوصف مباشرة */}
-          <div className="lg:hidden">
-            <CommentSection postId={post.id} />
+            <button
+              disabled={isSaving}
+              onClick={handleSave}
+              aria-label={saved ? "remove from saved" : "save the listing"}
+              className={`w-full font-bold py-4 rounded-xl border-2 transition flex items-center justify-center gap-2 ${
+                saved
+                  ? "bg-orange-100 border-orange-500 text-orange-700"
+                  : "bg-white border-gray-200 text-gray-700 hover:border-gray-300"
+              }`}
+            >
+              {saved ? <BookmarkCheck size={20} /> : <Bookmark size={20} />}
+              {saved ? "تم الحفظ" : "حفظ الإعلان"}
+            </button>
           </div>
         </section>
+      </div>
+
+      {/* القسم الرئيسي — الكاروسيل والوصف والسعر (يسار في اتجاه RTL) */}
+      <div className="order-1 flex-1 lg:order-2 p-4 lg:p-8 overflow-y-auto">
+        <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
+          <ImageCarousel
+            images={
+              Array.isArray(post.images) && post.images.length > 0
+                ? post.images
+                : ["/souf.webp"]
+            }
+          />
+
+          <div className="p-6 md:p-10">
+            {/* بطاقة المعلن */}
+            <div className="flex items-center gap-4 p-4 bg-gray-50 rounded-2xl mb-8 border border-gray-100">
+              <img
+                src={avatarSrc}
+                alt="user"
+                className="w-14 h-14 rounded-full object-cover border-2 border-white shadow-sm"
+                onError={(e) => {
+                  e.currentTarget.src = "/noavatar.jpg";
+                }}
+              />
+              <div className=" gap-2">
+                <p className="font-bold text-gray-800">
+                  {post.user?.username || "مستخدم"}
+                </p>
+
+                <p className="text-[14px] text-gray-500 mt-0.5">
+                  {(() => {
+                    const date = new Date(post.createdAt);
+                    const day = date.getDate();
+                    const month = date.getMonth() + 1;
+                    const year = date.getFullYear();
+                    return `${year}-${month}-${day}`;
+                  })()}
+                </p>
+              </div>
+            </div>
+
+            {/* العنوان والسعر */}
+            <div className="flex flex-col gap-4 mb-8 lg:flex-row lg:justify-between lg:items-start">
+              <div className="space-y-3 min-w-0 order-2 lg:order-1">
+                <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">
+                  {displayTitle}
+                </h1>
+
+                {/* الموقع */}
+                <div className="flex items-center gap-2 text-gray-500 font-medium">
+                  <img
+                    src="/pin.png"
+                    alt="location"
+                    className="w-4 h-4 opacity-70"
+                  />
+                  <span>
+                    {[post.neighborhood, post.city]
+                      .filter(hasValue)
+                      .join(" - ") || post.city}
+                  </span>
+                </div>
+
+                {/* زر نسخ الرقم */}
+                {hasValue(primaryPhone) && (
+                  <div className="flex">
+                    <button
+                      onClick={handleCopyPhone}
+                      className={`mt-8 flex items-center gap-4 px-3 py-1.5 rounded-lg font-bold  transition-all border ${
+                        copied
+                          ? " text-green-800 font-semibold border-green-200"
+                          : " text-gray-600 bg-gray-50 border-gray-300 hover:bg-gray-200"
+                      }`}
+                    >
+                      <img src="/phone.png" alt="phone" className="w-4 h-4 " />
+                      {copied ? "تم النسخ ! " : primaryPhone}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="text-2xl font-bold text-lime-700 bg-lime-50 px-4 py-2 rounded-xl border border-lime-100 whitespace-nowrap self-start order-1 lg:order-2">
+                {formatPrice(post.price)}
+                {isRent && post.rentPeriod && (
+                  <span className="text-sm font-medium text-lime-600">
+                    {RENT_PERIOD_SUFFIX[post.rentPeriod] || ""}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <hr className="border-gray-100 mb-8" />
+
+            {/* المواصفات السريعة — الجوال (قبل "تفاصيل العقار") */}
+            {quickSpecs.length > 0 && (
+              <div className="lg:hidden">{renderQuickSpecs()}</div>
+            )}
+
+            {/* الخدمات المتوفرة — الجوال (أسفل المواصفات السريعة) */}
+            {amenities.length > 0 && (
+              <div className="lg:hidden">{renderAmenities()}</div>
+            )}
+
+            {/* الوصف */}
+            {hasValue(post.description) && (
+              <div className="mt-12 prose prose-lg max-w-none text-gray-600 leading-relaxed">
+                <h3 className="text-xl font-bold text-gray-800 mb-4">
+                  تفاصيل العقار
+                </h3>
+                <div
+                  dangerouslySetInnerHTML={{
+                    __html: DOMPurify.sanitize(post.description),
+                  }}
+                ></div>
+              </div>
+            )}
+
+            <CommentSection postId={post.id} />
+          </div>
+        </div>
       </div>
 
       {/* نافذة الخريطة بحجم كامل الشاشة */}
@@ -486,7 +536,6 @@ function SinglePage() {
               className="absolute top-4 right-0 mx-3 cursor-pointer hover:bg-gray-100 z-[1001] flex items-center gap-1.5 bg-white text-gray-800 text-sm font-bold px-3 py-2 rounded-lg shadow-md border border-gray-200 hover:bg-gray-50 transition-colors"
             >
               <X className=" w-4 h-4" />
-             
             </button>
             <PostsMap posts={[post]} className="h-full" />
           </div>

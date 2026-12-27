@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
-  FileText, PlusCircle, Loader2, RefreshCw, AlertCircle
+  FileText, PlusCircle, RefreshCw, AlertCircle
 } from "lucide-react";
 import apiRequest from "../../lib/apiRequest";
 import PropertyCard from "@/components/map/PropertyCard";
+import { PropertyGridSkeleton } from "@/components/ui/page-skeletons";
 import Pagination from "../../components/dashboard/components/Pagination";
 import { usePaginatedQuery } from "../../hooks/usePaginatedQuery";
 import { toast } from "sonner";
@@ -131,13 +132,16 @@ export default function MyPostsPage() {
 
 {/* حالة التحميل */}
       {loading && posts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-          <Loader2 className="w-8 h-8 animate-spin text-yellow-500 mb-2" />
-          <p className="font-medium text-sm">
-            {coldStartHint
-              ? "قد يستغرق الخادم 30-60 ثانية للاستيقاظ (cold start)..."
-              : "جاري تحميل إعلاناتك..."}
-          </p>
+        <div className="space-y-4">
+          {coldStartHint && (
+            <div
+              role="status"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              قد يستغرق الخادم 30-60 ثانية للاستيقاظ (cold start)...
+            </div>
+          )}
+          <PropertyGridSkeleton count={6} />
         </div>
       ) : error ? (
         <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-red-200 dark:border-red-800 space-y-4">
@@ -177,14 +181,14 @@ export default function MyPostsPage() {
           {/* شبكة عرض الإعلانات باستخدام PropertyCard */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {posts.map((post) => (
-              <Link key={post.id} to={`/${post.id}`} className="block">
+              <div key={post.id} className="block">
                 <PropertyCard
                   post={post}
                   isOwner={true}
                   showSaveActions={true}
                   onDelete={handleDelete}
                 />
-              </Link>
+              </div>
             ))}
           </div>
 

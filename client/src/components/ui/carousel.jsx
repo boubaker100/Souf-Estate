@@ -24,10 +24,20 @@ function Carousel({
   plugins,
   className,
   children,
+  dir,
   ...props
 }) {
+  const direction = React.useMemo(() => {
+    if (dir) return dir;
+    if (typeof document !== "undefined") {
+      return document.documentElement.dir === "rtl" || document.body.dir === "rtl" ? "rtl" : "ltr";
+    }
+    return "ltr";
+  }, [dir]);
+
   const [carouselRef, api] = useEmblaCarousel({
     ...opts,
+    direction,
     axis: orientation === "horizontal" ? "x" : "y",
   }, plugins)
   const [canScrollPrev, setCanScrollPrev] = React.useState(false)
@@ -92,6 +102,7 @@ function Carousel({
         role="region"
         aria-roledescription="carousel"
         data-slot="carousel"
+        dir={direction}
         {...props}>
         {children}
       </div>
@@ -113,7 +124,7 @@ function CarouselContent({
       <div
         className={cn(
           "flex",
-          orientation === "horizontal" ?  "-ml-4" : "-mt-4 flex-col",
+          orientation === "horizontal" ?  "-ms-4" : "-mt-4 flex-col",
           className
         )}
         {...props} />
@@ -134,7 +145,7 @@ function CarouselItem({
       data-slot="carousel-item"
       className={cn(
         "min-w-0 shrink-0 grow-0 basis-full",
-        orientation === "horizontal" ? "pl-4" : "pt-4",
+        orientation === "horizontal" ? "ps-4" : "pt-4",
         className
       )}
       {...props} />

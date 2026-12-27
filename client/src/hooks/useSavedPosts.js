@@ -27,7 +27,7 @@ export function useSavedPostIds() {
   return { savedIds, isLoading };
 }
 
-// تبديل الحفظ/الإلغاء مع تحديث متفائل وإبطال للكاش لمزامنة كل الصفحات.
+// تبديل الحفظ/الإلغاء مع إبطال الكاش ومزامنة كل الصفحات بعد انتهاء الطلب.
 export function useToggleSavedPost() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -35,20 +35,14 @@ export function useToggleSavedPost() {
       const res = await apiRequest.post(`/api/dashboard/saved/${postId}`);
       return res.data?.saved;
     },
-    onMutate: async (postId) => {
+    onMutate: async () => {
+      // لا نعدّل قائمة الإعلانات المحفوظة بشكل متفائل: القيمة مخزّنة كأشياء
+      // (posts) وليست كمعرّفات، فإضافة/حذف معرّف مباشرة يفسد شكل الكاش.
+      // نعتمد على invalidate + refetch بعد انتهاء العملية لتحديث الحالة بدقة.
       await queryClient.cancelQueries({ queryKey: SAVED_POSTS_KEY });
-      const previous = queryClient.getQueryData(SAVED_POSTS_KEY);
-      queryClient.setQueryData(SAVED_POSTS_KEY, (old = []) =>
-        old.includes(postId)
-          ? old.filter((id) => id !== postId)
-          : [...old, postId]
-      );
-      return { previous };
+      return undefined;
     },
-    onError: (err, _postId, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(SAVED_POSTS_KEY, context.previous);
-      }
+    onError: (err) => {
       if (err?.response?.status === 403) {
         toast.error(err?.response?.data?.message || "لا يمكنك حفظ إعلانك الخاص");
       }

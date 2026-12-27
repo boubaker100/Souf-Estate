@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { LayoutTextFlip } from "../ui/layout-text-flip";
 import { Highlight } from "../ui/hero-highlight";
 import { HoverBorderGradient } from "../ui/hover-border-gradient";
@@ -24,6 +24,14 @@ import { usePWAInstall } from "../../hooks/usePWAInstall";
  * @param {string} className - classes إضافية
  */
 
+const SLIDE_OFFSET = 80;
+
+const slideVariants = {
+  enter: (dir) => ({ x: dir > 0 ? `-${SLIDE_OFFSET}%` : `${SLIDE_OFFSET}%` }),
+  center: { x: "0%" },
+  exit:  (dir) => ({ x: dir > 0 ? `${SLIDE_OFFSET}%` : `-${SLIDE_OFFSET}%` }),
+};
+
 export default function HeroTemplate({
   images = [
     "/4.webp",
@@ -47,6 +55,7 @@ export default function HeroTemplate({
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const currentIndexRef = useRef(0);
+  const [direction, setDirection] = useState(1);
   const navigate = useNavigate();
   const [scrollY, setScrollY] = useState(0);
   const isLoggedIn = false;
@@ -98,6 +107,7 @@ export default function HeroTemplate({
     if (images.length <= 1) return;
 
     const timer = setInterval(() => {
+      setDirection(1);
       const next = (currentIndexRef.current + 1) % images.length;
       currentIndexRef.current = next;
       setCurrentImageIndex(next);
@@ -105,6 +115,13 @@ export default function HeroTemplate({
 
     return () => clearInterval(timer);
   }, [images.length, interval]);
+
+  // Preload the next slide so it is ready when AnimatePresence mounts it.
+  useEffect(() => {
+    const nextIdx = (currentImageIndex + 1) % images.length;
+    const img = new Image();
+    img.src = images[nextIdx];
+  }, [currentImageIndex, images.length]);
 
   const elOuedCommunes = [
     "الوادي",
@@ -135,37 +152,35 @@ export default function HeroTemplate({
     <div
       className={`shadow-2xl relative w-full h-screen overflow-hidden  ${className}`}
     >
-       {/* Slides Container — only current + next slide mounted */}
-      {(() => {
-        const nextIndex = (currentImageIndex + 1) % images.length;
-        const slides = [
-          { idx: currentImageIndex, opacity: 1, eager: currentImageIndex === 0 },
-          { idx: nextIndex, opacity: 0, eager: false },
-        ];
-        return slides.map((slide) => {
-          const src = images[slide.idx];
-          return (
-            <motion.img
-              key={src}
-              fetchpriority={slide.eager ? "high" : "low"}
-              loading={slide.eager ? "eager" : "lazy"}
-              decoding="async"
-              alt={`صورة عقار ${slide.idx + 1}`}
-              aria-hidden={slide.opacity !== 1}
-              data-active={slide.idx === currentImageIndex}
-              className={
-                "absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-out " +
-                (slide.idx === currentImageIndex ? "kenburns-down" : "")
-              }
-              style={{ opacity: slide.opacity }}
-              src={src}
-              onError={(e) => {
-                e.currentTarget.src = "/souf.webp";
-              }}
-            />
-          );
-        });
-      })()}
+       {/* Slides Container — single slide with AnimatePresence shared slide + Ken Burns */}
+       <AnimatePresence mode="sync" custom={direction} initial={false}>
+         <motion.div
+           key={currentImageIndex}
+           custom={direction}
+           variants={slideVariants}
+           initial="enter"
+           animate="center"
+           exit="exit"
+           transition={{ duration: 0.9, ease: [0.4, 0, 0.2, 1] }}
+           className="absolute inset-0 overflow-hidden"
+         >
+           <motion.img
+             src={images[currentImageIndex]}
+             alt={`صورة عقار ${currentImageIndex + 1}`}
+             loading="eager"
+             fetchpriority={currentImageIndex === 0 ? "high" : "low"}
+             decoding="async"
+             className="w-full h-full object-cover"
+             onError={(e) => {
+               e.currentTarget.src = "/souf.webp";
+             }}
+             style={{ willChange: "transform" }}
+             initial={{ scale: 1.05, y: "2%" }}
+             animate={{ scale: 1.15, y: "-2%" }}
+             transition={{ duration: 9.5, ease: "linear" }}
+           />
+         </motion.div>
+       </AnimatePresence>
 
       <div className=" absolute w-full h-50 top-0  bg-gradient-to-b from-black/100 " />
 

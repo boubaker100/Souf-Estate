@@ -1,21 +1,30 @@
 import { MapContainer, TileLayer, Marker, Popup } from "react-leaflet";
-import { useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { rentIcon, buyIcon } from "./mapIcons";
 import { Link } from "react-router-dom";
 import { Phone } from "lucide-react";
 import { formatPrice } from "@/lib/formatPrice";
+
+// Disable Leaflet's default icon URL resolution (we use divIcon for all markers).
+// Prevents Leaflet from probing marker-icon.png / marker-shadow.png at runtime.
+if (L && L.Icon && L.Icon.Default) {
+  delete L.Icon.Default.prototype._getIconUrl;
+  L.Icon.Default.mergeOptions({
+    iconUrl: "",
+    iconRetinaUrl: "",
+    shadowUrl: "",
+    iconSize: [0, 0],
+    iconAnchor: [0, 0],
+    popupAnchor: [0, 0],
+    tooltipAnchor: [0, 0],
+    shadowSize: [0, 0],
+  });
+}
 import { InteractiveMapWrapper } from "./InteractiveMapWrapper";
 
-// إعداد أيقونات Leaflet الافتراضية
-delete L.Icon.Default.prototype._getIconUrl;
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl:
-    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-});
+// أيقونات Leaflet الافتراضية (PNG من unpkg) معطّلة — نستخدم divIcon (mapIcons.js)
+// لتجنب طلبات شبكة متكررة (410/411/412.png ...)
 
 // إزالة الـ padding الافتراضي لصندوق popup في Leaflet خاصة بهذه البطاقة فقط
 // (عبر className="property-popup")، حتى يلامس الشريط الملوّن العلوي حواف
@@ -101,16 +110,16 @@ export default function PostsMap({
                   click: () => onMarkerClick && onMarkerClick(post),
                 }}
               >
-                <Popup minWidth={260} maxWidth={280} className="property-popup">
+                <Popup minWidth={180} maxWidth={220} className="property-popup">
                   <div dir="rtl">
                     {/* شريط علوي ملوّن رفيع يحمل نوع الصفقة — يعمل كهوية بصرية للبطاقة
                         بدل شارة صغيرة، ويطابق لون الماركر مباشرة */}
                     <div
-                      className={`px-4 py-2.5 flex items-center ${
+                      className={`px-3 py-1.5 flex items-center ${
                         isRent ? "bg-emerald-600" : "bg-blue-600"
                       }`}
                     >
-                      <span className="text-3xl mx-auto font-bold text-white tracking-wide">
+                      <span className="text-base mx-auto font-bold text-white tracking-wide">
                         {propertyLabel
                           ? `${propertyLabel} ${isRent ? "للكراء" : "للبيع"}`
                           : isRent
@@ -119,10 +128,10 @@ export default function PostsMap({
                       </span>
                     </div>
 
-                    <div className="px-4 pt-3 pb-4 space-y-3">
+                    <div className="px-3 pt-2 pb-3 space-y-2">
                       {/* السعر — العنصر الأهم، بحجم أكبر وثقل بصري واضح */}
-                      <div className="flex items-baseline gap-1.5 border-b border-gray-100 pb-3">
-                        <span className="text-2xl font-black text-gray-900 leading-none">
+                      <div className="flex items-baseline gap-1.5 border-b border-gray-100 pb-2">
+                        <span className="text-lg font-black text-gray-900 leading-none">
                           {formatPrice(post.price)}
                         </span>
                         {isRent && post.rentPeriod && (
@@ -134,10 +143,10 @@ export default function PostsMap({
 
                       {/* رقم الهاتف — صف مستقل بخلفية هادئة بدل نص عادي معلّق */}
                       {primaryPhone && (
-                        <div className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
-                          <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <div className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-lg px-2 py-1.5">
+                          <Phone className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
                           <span
-                            className="text-sm font-bold text-gray-700"
+                            className="text-xs font-bold text-gray-700"
                             dir="ltr"
                           >
                             {primaryPhone}
@@ -149,7 +158,7 @@ export default function PostsMap({
                       <Link
                         to={`/${post.id}`}
                         style={{ color: "white" }}
-                        className="block w-full text-center bg-gray-900 hover:bg-gray-800 text-black py-2.5 rounded-lg text-sm font-bold shadow-sm transition-colors duration-200"
+                        className="block w-full text-center bg-gray-900 hover:bg-gray-800 text-black py-1.5 rounded-lg text-xs font-bold shadow-sm transition-colors duration-200"
                       >
                         عرض التفاصيل الكاملة
                       </Link>

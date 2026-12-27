@@ -1,11 +1,12 @@
 import { Await, useLoaderData } from "react-router-dom";
 import { Suspense } from "react";
+import { DashboardSkeleton } from "@/components/ui/page-skeletons";
 
 function OverviewPage() {
   const data = useLoaderData();
 
   return (
-    <Suspense fallback={<p>Loading...</p>}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <Await resolve={data.postResponse}>
         {(postResponse) => {
           const { userPosts, savedPosts } = postResponse.data;

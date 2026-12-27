@@ -1,6 +1,7 @@
 // SectionCards.jsx
 import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Loader2 } from "lucide-react"
 import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -130,8 +131,12 @@ export function SectionCards() {
       {/* ===== Range Selector ===== */}
       <div className="flex justify-end px-4 lg:px-6 items-center gap-3">
         {isFetching && (
-          <span className="text-xs text-muted-foreground animate-pulse">
-            Updating...
+          <span
+            role="status"
+            className="flex items-center gap-1.5 text-xs text-muted-foreground"
+          >
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span className="sr-only">Updating...</span>
           </span>
         )}
         <Select value={range} onValueChange={setRange}>

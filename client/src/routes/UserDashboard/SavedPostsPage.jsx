@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 import {
-  Bookmark, Loader2, RefreshCw, AlertCircle, Compass
+  Bookmark, RefreshCw, AlertCircle, Compass
 } from "lucide-react";
 import PropertyCard from "@/components/map/PropertyCard";
 import { useSavedPostsQuery } from "@/hooks/useSavedPosts";
+import { PropertyGridSkeleton } from "@/components/ui/page-skeletons";
 
 export default function SavedPostsPage() {
   const { data: posts = [], isLoading: loading, isError, refetch, isFetching } = useSavedPostsQuery();
@@ -36,10 +37,7 @@ export default function SavedPostsPage() {
 
       {/* حالة التحميل */}
       {loading && posts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-500">
-          <Loader2 className="w-8 h-8 animate-spin text-yellow-500 mb-2" />
-          <p className="font-medium text-sm">جاري تحميل الإعلانات المحفوظة...</p>
-        </div>
+        <PropertyGridSkeleton count={6} />
       ) : isError ? (
         <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-red-200 dark:border-red-800 space-y-4">
           <AlertCircle size={48} className="mx-auto text-red-400" />
@@ -76,9 +74,9 @@ export default function SavedPostsPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {posts.map((post) => (
-            <Link key={post.id} to={`/${post.id}`} className="block">
+            <div key={post.id} className="block">
               <PropertyCard post={post} isOwner={false} />
-            </Link>
+            </div>
           ))}
         </div>
       )}
