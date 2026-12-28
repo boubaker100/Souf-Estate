@@ -1,7 +1,37 @@
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import { useState, useEffect } from "react";
+import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { InteractiveMapWrapper } from "@/components/map/InteractiveMapWrapper";
+
+// تنبيه لا relies على أيقونة Leaflet الافتراضية المعطلة (انظر PostsMap.jsx)،
+// وبالتالي لا تُرسل أي طلب شبكة لملفات marker-icon.png.
+const locationPinIcon = L.divIcon({
+  className: "custom-location-pin-icon",
+  html: `
+    <div style="
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #6b7280;
+      border: 3px solid white;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    ">
+      <div style="
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: white;
+      "></div>
+    </div>
+  `,
+  iconSize: [28, 28],
+  iconAnchor: [14, 14],
+  popupAnchor: [0, -16],
+});
 
 const isValidLatLng = (lat, lng) => {
   const nLat = Number(lat);
@@ -40,7 +70,7 @@ function LocationMarker({ onSelect, initialPosition }) {
     },
   });
 
-  return position ? <Marker position={position} /> : null;
+  return position ? <Marker position={position} icon={locationPinIcon} /> : null;
 }
 
 export default function MapPicker({ onSelect, initialPosition }) {

@@ -33,6 +33,7 @@ import {
   ChevronLeft,
   Zap,
   Droplets,
+  Eye,
 } from "lucide-react";
 import { useState, useRef, useCallback } from "react";
 
@@ -520,26 +521,35 @@ export default function PropertyCard({ post, isOwner = false, onDelete, showSave
         )}
 
         {/* 6. أزرار الإجراءات — ظل خفيف بالراحة، يرتفع بلطف عند hover، مع تأثير ضغط عند click */}
-        <div className="flex gap-2.5 pt-3 border-t border-gray-50 mt-auto">
+        <div className="flex flex-col gap-2.5 pt-3 border-t border-gray-50 mt-auto">
           {isOwner ? (
             <>
+              <div className="flex gap-2.5">
+                <Link
+                  to={`/dashboard/edit/${post.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex-1 bg-white text-blue-600 hover:bg-blue-600 hover:text-white active:scale-[0.97] font-bold py-2.5 px-3 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2 text-xs border border-blue-100 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(37,99,235,0.25)]"
+                >
+                  <Edit className="w-4 h-4" /> تعديل الإعلان
+                </Link>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete && onDelete(post.id);
+                  }}
+                  className="bg-white text-red-500 hover:bg-red-500 hover:text-white active:scale-[0.97] border border-red-100 rounded-2xl transition-all duration-200 flex items-center justify-center px-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(239,68,68,0.25)]"
+                  title="حذف الإعلان"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
               <Link
-                to={`/dashboard/edit/${post.id}`}
+                to={`/${post.id}`}
                 onClick={(e) => e.stopPropagation()}
-                className="flex-1 bg-white text-blue-600 hover:bg-blue-600 hover:text-white active:scale-[0.97] font-bold py-2.5 px-3 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2 text-xs border border-blue-100 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(37,99,235,0.25)]"
+                className="w-full bg-gray-900 text-white hover:bg-gray-800 active:scale-[0.97] font-bold py-2.5 px-3 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2 text-xs shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.2)]"
               >
-                <Edit className="w-4 h-4" /> تعديل الإعلان
+                <Eye className="w-4 h-4" /> فتح الإعلان
               </Link>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete && onDelete(post.id);
-                }}
-                className="bg-white text-red-500 hover:bg-red-500 hover:text-white active:scale-[0.97] border border-red-100 rounded-2xl transition-all duration-200 flex items-center justify-center px-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] hover:shadow-[0_4px_12px_rgba(239,68,68,0.25)]"
-                title="حذف الإعلان"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
             </>
           ) : (
             <Link
