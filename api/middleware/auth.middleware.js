@@ -14,7 +14,44 @@ async function fetchClerkUser(userId) {
   return response.json();
 }
 
-// ── requireAuth ─────────────────────────────────────────────
+// مزامنة خفيفة لبيانات المستخدم من Clerk عند وجود سجل ناقص محلياً
+// (مثال:localhost حيث الـ webhook غير متاح) — بدون استدعاءات Clerk في كل طلب
+async function syncUserProfileIfNeeded(clerkUserId, existingUser, req) {
+  const explicitSync = req?.query?.syncProfile === "true";
+  const needsSync =
+    explicitSync ||
+    !existingUser.username ||
+    !existingUser.avatar ||
+    existingUser.username.startsWith("user_");
+
+  if (!needsSync) return existingUser;
+
+  try {
+    const clerkUser = await fetchClerkUser(clerkUserId);
+    const primaryEmail =
+      clerkUser.email_addresses?.find(
+        (e) => e.id === clerkUser.primary_email_address_id
+      )?.email_address || "";
+
+    const updated = await prisma.user.update({
+      where: { id: existingUser.id },
+      data: {
+        clerkId: clerkUserId.startsWith("user_") ? clerkUserId : `user_${clerkUserId}`,
+        email: primaryEmail || existingUser.email,
+        username:
+          [clerkUser.first_name, clerkUser.last_name].filter(Boolean).join(" ") ||
+          clerkUser.username ||
+          existingUser.username,
+        avatar: clerkUser.profile_image_url || existingUser.avatar,
+      },
+    });
+    return updated;
+  } catch (err) {
+    console.warn("⚠️ فشل مزامنة الملف الشخصي محلياً:", err.message);
+    return existingUser;
+  }
+}
+
 export const requireAuth = async (req, res, next) => {
   try {
     // استخراج userId من req.auth() (Clerk middleware)
@@ -107,6 +144,12 @@ export const requireAuth = async (req, res, next) => {
         where: { id: user.id },
         data: { clerkId: normalizedClerkId },
       }).catch(console.error);
+    }
+
+    // مزامنة خفيفة لبيانات المستخدم من Clerk إذا كان السجل المحلي ناقصاً
+    // (مثال: localhost حيث الـ webhook غير متاح) — بدون استدعاءات Clerk في كل طلب
+    if (user) {
+      user = await syncUserProfileIfNeeded(clerkUserId, user, req);
     }
 
     // التحقق من الحظر
