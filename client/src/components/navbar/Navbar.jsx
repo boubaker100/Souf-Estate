@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { useUser, useClerk } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
+import InstallButton from "../InstallButton";
 import { Menu, X, LogOut, User, LayoutDashboard } from "lucide-react";
 
 export default function Navbar() {
@@ -154,14 +155,14 @@ export default function Navbar() {
               >
                 <img
                   src={user?.imageUrl}
-                  alt={user?.firstName || "Profile"}
+                  alt={user?.fullName || [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username || "Profile"}
                   className="w-8 h-8 rounded-full border-2 transform-stroke transition-all  border-yellow-500 object-cover"
                 />
                 <span
                   className={`hidden lg:inline text-sm font-medium ${isFixed ? "text-gray-900" : "text-white"}`}
                   dir="rtl"
                 >
-                  {user?.firstName}
+                  {user?.fullName || [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username}
                 </span>
               </button>
 
@@ -230,6 +231,8 @@ export default function Navbar() {
               </Link>
             </div>
           )}
+
+          <InstallButton />
 
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -336,7 +339,7 @@ export default function Navbar() {
                         alt="صورة الملف الشخصي"
                       />
                       <div className="truncate">
-                        <p className="font-bold">{user?.firstName}</p>
+                        <p className="font-bold">{user?.fullName || [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.username}</p>
                       </div>
                     </div>
                     <div className="gap-3 flex flex-col">
