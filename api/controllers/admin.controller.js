@@ -6,6 +6,34 @@ import { createAuditLog } from "../utils/audit.js";
 import { findPostOrFail } from "../utils/postHelpers.js";
 import { ENUMS } from "../utils/postPayload.js";
 
+// ─────────────────────────────────────────────────────────────
+// GET /api/admin/install-stats (admin-only)
+// يرجع عدد أحداث التثبيت مجمّعة حسب النوع
+// ─────────────────────────────────────────────────────────────
+export const getInstallStats = async (req, res, next) => {
+  try {
+    const grouped = await prisma.installEvent.groupBy({
+      by: ["event"],
+      _count: { _all: true },
+    });
+
+    const counts = Object.fromEntries(
+      grouped.map((row) => [row.event, row._count._all]),
+    );
+
+    res.json({
+      success: true,
+      data: {
+        install_click: counts.install_click ?? 0,
+        install_accepted: counts.install_accepted ?? 0,
+        app_installed: counts.app_installed ?? 0,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ─── Helpers محلية (خاصة بالأدمن) ───────────────────────────
 
 function buildPostsWhere({ type, status, search, city }) {
@@ -66,6 +94,18 @@ export const getAdminDashboardData = async (req, res, next) => {
     const currentRange = { gte: startDate, lte: endDate };
     const prevRange    = { gte: prevStartDate, lte: prevEndDate };
 
+    // $runCommandRaw serializes JS Date objects in a way Mongo's type-bracketed
+    // $match does not match against BSON dates (returns 0). Compare with
+    // $expr/$toDate on ISO strings instead; verified against the live data.
+    const visitMatch = {
+      $expr: {
+        $and: [
+          { $gte: ["$createdAt", { $toDate: startDate.toISOString() }] },
+          { $lte: ["$createdAt", { $toDate: endDate.toISOString() }] },
+        ],
+      },
+    };
+
     const [
       totalUsers, totalPosts, rentPosts, buyPosts, bannedUsers, inactivePosts,
       previousUsers, previousPosts, previousRentPosts, previousBuyPosts,
@@ -97,17 +137,17 @@ export const getAdminDashboardData = async (req, res, next) => {
         { $sort: { _id: 1 } },
       ], cursor: {} }),
       prisma.$runCommandRaw({ aggregate: "SiteVisit", pipeline: [
-        { $match: { createdAt: { $gte: startDate, $lte: endDate } } },
+        { $match: visitMatch },
         { $group: { _id: "$visitorId" } },
         { $count: "count" },
       ], cursor: {} }),
       prisma.$runCommandRaw({ aggregate: "SiteVisit", pipeline: [
-        { $match: { createdAt: { $gte: startDate, $lte: endDate } } },
+        { $match: visitMatch },
         { $group: { _id: { date: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } }, device: "$deviceType" }, count: { $sum: 1 } } },
         { $sort: { "_id.date": 1 } },
       ], cursor: {} }),
       prisma.$runCommandRaw({ aggregate: "SiteVisit", pipeline: [
-        { $match: { createdAt: { $gte: startDate, $lte: endDate } } },
+        { $match: visitMatch },
         { $group: { _id: "$visitorId", visits: { $sum: 1 } } },
         { $match: { visits: { $gt: 1 } } },
         { $count: "count" },

@@ -159,6 +159,14 @@ model SiteVisit {
   createdAt  DateTime @default(now())
 }
 
+model InstallEvent {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  event     String
+  createdAt DateTime @default(now())
+  device    String?
+  @@map("InstallEvent")
+}
+
 model User {
   id          String      @id @default(cuid()) @map("_id")
   clerkId     String      @unique

@@ -5,7 +5,8 @@ import {
   togglePostStatus,
   bulkDeletePosts,
   getAdminUsers,
-  getAdminDashboardData
+  getAdminDashboardData,
+  getInstallStats,
 } from "../controllers/admin.controller.js";
 
 import { requireAuth, requireAdmin } from "../middleware/auth.middleware.js";
@@ -16,6 +17,7 @@ router.use(requireAuth, requireAdmin);
 
 
 router.get("/dashboard",getAdminDashboardData)
+router.get("/install-stats", getInstallStats);
 router.get("/posts", getAdminPosts);
 router.delete("/posts/:id", deletePostAdmin);
 router.patch("/posts/:id/toggle", togglePostStatus);

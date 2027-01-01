@@ -17,6 +17,7 @@ import postRoute from "./routes/post.route.js";
 import userRoute from "./routes/user.route.js";
 import webhookRoute from "./routes/webhook.route.js";
 import adminRoute from "./routes/admin.route.js";
+import analyticsRoute from "./routes/analytics.route.js";
 import userDashboardRoute from "./routes/userDashboard.route.js";
 
 // ── Middleware ───────────────────────────────────────────────
@@ -129,6 +130,8 @@ app.use(globalLimiter);
 // ============================================================
 
 app.use("/api/admin", adminRoute);
+
+app.use("/api/analytics", analyticsRoute);
 
 app.use("/api/dashboard", userDashboardRoute);
 
