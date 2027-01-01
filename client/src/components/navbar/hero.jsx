@@ -3,12 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { LayoutTextFlip } from "../ui/layout-text-flip";
 import { Highlight } from "../ui/hero-highlight";
 import { HoverBorderGradient } from "../ui/hover-border-gradient";
-import { LiquidButton } from "@/components/ui/liquid";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@clerk/clerk-react";
-import { Download, Smartphone } from "lucide-react";
-import { toast } from "sonner";
-import { usePWAInstall } from "../../hooks/usePWAInstall";
+import InstallButton from "../InstallButton";
 
 /**
  * HeroTemplate - مكون Hero احترافي قابل لإعادة الاستخدام
@@ -58,30 +55,7 @@ export default function HeroTemplate({
   const [direction, setDirection] = useState(1);
   const navigate = useNavigate();
   const [scrollY, setScrollY] = useState(0);
-  const isLoggedIn = false;
   const { isSignedIn, isLoaded } = useAuth();
-  const { promptInstall, isStandalone } = usePWAInstall();
-
-  const handleInstallClick = async () => {
-    const result = await promptInstall();
-    switch (result.status) {
-      case "already-installed":
-        toast.success("التطبيقات مثبت بالفعل على جهازك");
-        break;
-      case "ios-instructions":
-        toast.info(result.message, { duration: 8000 });
-        break;
-      case "not-available":
-        toast.info(result.message, { duration: 6000 });
-        break;
-      case "accepted":
-        toast.success("تم تثبيت التطبيقات بنجاح");
-        break;
-      case "dismissed":
-        toast.info("يمكنك تثبيت التطبيقات لاحقاً من قائمة المتصفح");
-        break;
-    }
-  };
   const handlePublishClick = (e) => {
     if (!isLoaded) {
       e.preventDefault();
@@ -168,7 +142,7 @@ export default function HeroTemplate({
              src={images[currentImageIndex]}
              alt={`صورة عقار ${currentImageIndex + 1}`}
              loading="eager"
-             fetchpriority={currentImageIndex === 0 ? "high" : "low"}
+             fetchPriority={currentImageIndex === 0 ? "high" : "low"}
              decoding="async"
              className="w-full h-full object-cover"
              onError={(e) => {
@@ -221,28 +195,22 @@ export default function HeroTemplate({
 
         {/* Buttons */}
 
-        <div className="flex justify-center mt-12 items-center  gap-2">
+<div className="mt-10 flex w-full flex-col items-center gap-3 sm:mt-12">
           {/* أعدنا استخدام Link وأضفنا له فحص onClick */}
-          <Link to="/dashboard/add" onClick={handlePublishClick}>
+          <Link
+            to="/dashboard/add"
+            onClick={handlePublishClick}
+            className="w-full sm:w-auto"
+          >
             <HoverBorderGradient
               containerClassName="rounded-full"
-              className="font-semibold cursor-pointer dark:bg-black bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 dark:text-white flex items-center space-x-2"
+              className="font-semibold cursor-pointer dark:bg-black bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 dark:text-white flex items-center justify-center space-x-2 w-full sm:w-auto"
             >
               <span>نشر إعلان</span>
             </HoverBorderGradient>
           </Link>
-          {!isStandalone && (
-            <LiquidButton
-              onClick={handleInstallClick}
-              className="text-sm   cursor-pointer"
-            >
-    <Download 
-    color="yellow"
-    className="w-4 h-4" 
-    />     
-             <span>حمّل التطبيق الآن</span>
-            </LiquidButton>
-          )}
+
+          <InstallButton showGuide />
         </div>
       </motion.div>
 

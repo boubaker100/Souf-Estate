@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { useUser, useClerk } from "@clerk/clerk-react";
 import { Button } from "@/components/ui/button";
-import InstallButton from "../InstallButton";
 import { Menu, X, LogOut, User, LayoutDashboard } from "lucide-react";
 
 export default function Navbar() {
@@ -112,7 +111,7 @@ export default function Navbar() {
                 alt="Logo"
                 width="187"
                 height="40"
-                fetchpriority="high"
+                fetchPriority="high"
               />
             ) : (
               <img
@@ -121,7 +120,7 @@ export default function Navbar() {
                 alt="Logo"
                 width="187"
                 height="40"
-                fetchpriority="high"
+                fetchPriority="high"
               />
             )}
           </Link>
@@ -231,8 +230,6 @@ export default function Navbar() {
               </Link>
             </div>
           )}
-
-          <InstallButton />
 
           <button
             onClick={() => setMobileMenuOpen(true)}

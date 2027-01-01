@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Download, Smartphone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import InstallBottomSheet from "@/components/InstallBottomSheet";
+import { cn } from "@/lib/utils";
 import {
   buildChromeIntentUrl,
   useInstallPrompt,
@@ -33,9 +35,11 @@ async function copyText(text) {
   }
 }
 
-export default function InstallButton() {
+export default function InstallButton({
+  showGuide = false,
+  className = "",
+}) {
   const {
-    canPromptInstall,
     isInstalled,
     isInAppBrowser,
     inAppSource,
@@ -59,10 +63,6 @@ export default function InstallButton() {
 
   if (isInstalled) return null;
 
-  const showInstallButton =
-    canPromptInstall || isInAppBrowser || isIos || isAndroid;
-  if (!showInstallButton) return null;
-
   const handleOpenChange = (nextOpen) => {
     setSheetOpen(nextOpen);
     if (!nextOpen) {
@@ -70,6 +70,13 @@ export default function InstallButton() {
       setCopyError(false);
       setIntentError(false);
     }
+  };
+
+  const handleGuideOpen = () => {
+    setCopied(false);
+    setCopyError(false);
+    setIntentError(false);
+    setSheetOpen(true);
   };
 
   const handleInstallClick = async () => {
@@ -106,14 +113,29 @@ export default function InstallButton() {
   };
 
   return (
-    <>
+    <div className={cn("flex w-full flex-col items-center gap-3 sm:w-auto", className)}>
+      {showGuide && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleGuideOpen}
+          dir="rtl"
+          className="w-full border-gray-300 bg-white/90 text-gray-900 hover:bg-white sm:w-auto"
+        >
+          <Smartphone className="size-4" />
+          دليل التثبيت
+        </Button>
+      )}
+
       <Button
         type="button"
         size="sm"
         onClick={handleInstallClick}
         dir="rtl"
-        className="bg-yellow-500 text-gray-900 hover:bg-yellow-400 border-transparent"
+        className="w-full bg-yellow-500 text-gray-900 hover:bg-yellow-400 border-transparent sm:w-auto"
       >
+        <Download className="size-4" />
         حمّل التطبيق الآن
       </Button>
 
@@ -130,6 +152,6 @@ export default function InstallButton() {
         onOpenChrome={handleOpenChrome}
         onCopyLink={handleCopyLink}
       />
-    </>
+    </div>
   );
 }

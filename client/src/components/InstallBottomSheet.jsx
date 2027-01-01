@@ -44,7 +44,7 @@ export default function InstallBottomSheet({
         <div dir="rtl" className="flex max-h-[92dvh] flex-col">
           <DrawerHeader className="flex-row items-start gap-3 px-5 pb-2 pt-6 text-right">
             <div className="flex-1">
-              <DrawerTitle>تثبيت تطبيق سوف إستيت</DrawerTitle>
+              <DrawerTitle>تثبيت تطبيق  Souf Estate</DrawerTitle>
               <DrawerDescription className="mt-1.5 leading-6">
                 {isInAppBrowser
                   ? `أنت داخل متصفح ${providerLabel}. التثبيت المباشر غير متاح من داخل المتصفح الداخلي، لذلك استخدم إحدى الطرق أدناه.`
