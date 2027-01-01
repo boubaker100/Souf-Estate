@@ -21,14 +21,44 @@ export const getInstallStats = async (req, res, next) => {
       grouped.map((row) => [row.event, row._count._all]),
     );
 
-    res.json({
-      success: true,
-      data: {
-        install_click: counts.install_click ?? 0,
-        install_accepted: counts.install_accepted ?? 0,
-        app_installed: counts.app_installed ?? 0,
-      },
-    });
+    const data = {
+      install_click: counts.install_click ?? 0,
+      install_accepted: counts.install_accepted ?? 0,
+      app_installed: counts.app_installed ?? 0,
+    };
+
+    // Optional additive breakdown. The default response keeps the original
+    // three-key shape for existing clients/cards.
+    if (req.query.breakdown === "1" || req.query.breakdown === "true") {
+      const [byContext, byProvider, byPlatform] = await Promise.all([
+        prisma.installEvent.groupBy({
+          by: ["sourceContext"],
+          where: { event: "install_click" },
+          _count: { _all: true },
+        }),
+        prisma.installEvent.groupBy({
+          by: ["inAppProvider"],
+          where: { event: "install_click" },
+          _count: { _all: true },
+        }),
+        prisma.installEvent.groupBy({
+          by: ["platform"],
+          where: { event: "install_click" },
+          _count: { _all: true },
+        }),
+      ]);
+
+      const toCounts = (rows, field) =>
+        Object.fromEntries(
+          rows.map((row) => [row[field] || "unknown", row._count._all]),
+        );
+
+      data.by_source_context = toCounts(byContext, "sourceContext");
+      data.in_app_providers = toCounts(byProvider, "inAppProvider");
+      data.platforms = toCounts(byPlatform, "platform");
+    }
+
+    res.json({ success: true, data });
   } catch (err) {
     next(err);
   }
