@@ -105,13 +105,13 @@ export default function InstallButton() {
     <>
       <Button
         type="button"
-        size="sm"
+        size="default"
         onClick={handleInstallClick}
         dir="rtl"
-        className="w-full bg-yellow-500 text-gray-900 hover:bg-yellow-400 border-transparent sm:w-auto"
+        className="group h-9 max-w-full gap-2 rounded-full border border-white/80 bg-[#0b0b0c] px-3 text-xs font-semibold text-white shadow-lg shadow-black/25 transition-all hover:border-white hover:bg-[#151517] hover:shadow-xl focus-visible:ring-yellow-400/70 active:scale-[0.99] sm:h-10 sm:px-4 sm:text-sm"
       >
-        <Download className="size-4" />
-        حمّل التطبيق الآن
+        <Download className="size-4 shrink-0 text-amber-400 transition-transform group-hover:-translate-y-0.5" />
+        <span className="text-white">حمّل التطبيق الآن</span>
       </Button>
 
       <InstallBottomSheet

@@ -195,16 +195,16 @@ export default function HeroTemplate({
 
         {/* Buttons */}
 
-<div className="mt-10 flex w-full flex-col items-center gap-3 sm:mt-12">
+<div className="mt-10 flex w-full flex-row flex-wrap items-center justify-center gap-3 sm:mt-12 sm:gap-2">
           {/* أعدنا استخدام Link وأضفنا له فحص onClick */}
           <Link
             to="/dashboard/add"
             onClick={handlePublishClick}
-            className="w-full sm:w-auto"
+            className="w-auto max-w-full"
           >
             <HoverBorderGradient
               containerClassName="rounded-full"
-              className="font-semibold cursor-pointer dark:bg-black bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 dark:text-white flex items-center justify-center space-x-2 w-full sm:w-auto"
+              className="font-semibold cursor-pointer dark:bg-black bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-gray-900 dark:text-white flex items-center justify-center space-x-2 w-auto max-w-full"
             >
               <span>نشر إعلان</span>
             </HoverBorderGradient>
