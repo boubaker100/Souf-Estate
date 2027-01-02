@@ -210,7 +210,7 @@ export default function HeroTemplate({
             </HoverBorderGradient>
           </Link>
 
-          <InstallButton showGuide />
+          <InstallButton />
         </div>
       </motion.div>
 
